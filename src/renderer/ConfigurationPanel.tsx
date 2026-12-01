@@ -217,7 +217,37 @@ export default function ConfigurationPanel({ initial, onSave, onSaveLayout, onCl
     return <><div className="config-toolbar"><button onClick={newPromotion}>NOVA PROMOÇÃO</button></div><div className="promotion-admin-list">{promotionItems.map((p:any)=><article className="promotion-admin-card" key={p.id}><div className="promotion-admin-top"><strong>{p.name}</strong><span className={`promotion-status ${p.status}`}>{statusLabel(p.status)}</span></div><p>{p.benefit}</p><small>{p.endDate? `Validade: ${p.endDate.split("-").reverse().join("/")}`:"Sem data final — não expira automaticamente"}</small><div className="promotion-admin-actions"><button onClick={()=>editPromotion(p)}>EDITAR</button><button onClick={()=>void changePromotionStatus(p,p.status==="active"?"suspended":"active")}>{p.status==="active"?"SUSPENDER":"REATIVAR"}</button>{p.status!=="closed"&&<button onClick={()=>void changePromotionStatus(p,"closed")}>ENCERRAR</button>}</div></article>)}</div></>;
   }
 
-  async function saveLayout(){ const snapshot=clone(draft); try{if(onSaveLayout) await onSaveLayout(snapshot.layout); else await onSave(snapshot);setDraft(clone(snapshot));setLocalMessage("LAYOUT SALVO E CONFIRMADO.");}catch(e){setLocalMessage(e instanceof Error?e.message:"NÃO FOI POSSÍVEL SALVAR O LAYOUT.");} }
+  async function saveLayout(){
+    const snapshot=clone(draft);
+    try{
+      const selectedProfile = snapshot.perfis.perfis.find((p:any)=>p.id===selectedId);
+      if(selectedProfile?.nome?.trim().toLocaleUpperCase("pt-BR")==="BACKOFFICE ANALISTA"){
+        const desiredNames = [
+          "ESTATÍSTICA - MANUTENÇÃO",
+          "VISITA EM ATRASO POR E-MAIL",
+          "CONECTADOS COM VISITA",
+          "SOLICITAÇÃO DE CANCELAMENTO - ENCERRADOS",
+          "ANÁLISE DOS ATENDIMENTOS"
+        ];
+        const currentOrder = snapshot.layout.ordemTarefas[selectedId] ?? [];
+        const taskById = new Map(snapshot.tarefas.tarefas.map((t:any)=>[t.id,t]));
+        const desiredIds = desiredNames.flatMap(name => currentOrder.filter((id:string)=>{
+          const task:any = taskById.get(id);
+          return task?.nome?.trim().toLocaleUpperCase("pt-BR")===name;
+        }));
+        const desiredSet = new Set(desiredIds);
+        snapshot.layout.ordemTarefas[selectedId] = [
+          ...desiredIds,
+          ...currentOrder.filter((id:string)=>!desiredSet.has(id))
+        ];
+      }
+      if(onSaveLayout) await onSaveLayout(snapshot.layout); else await onSave(snapshot);
+      setDraft(clone(snapshot));
+      setLocalMessage("LAYOUT SALVO E CONFIRMADO.");
+    }catch(e){
+      setLocalMessage(e instanceof Error?e.message:"NÃO FOI POSSÍVEL SALVAR O LAYOUT.");
+    }
+  }
 
   function toggleTaskEmail(id:string){ setForm((f:any)=>({...f,emailsVinculados:(f.emailsVinculados??[]).includes(id)?(f.emailsVinculados??[]).filter((x:string)=>x!==id):[...(f.emailsVinculados??[]),id]})); }
   function toggleProfileTask(id:string){ setForm((f:any)=>({...f,tarefas:(f.tarefas??[]).includes(id)?(f.tarefas??[]).filter((x:string)=>x!==id):[...(f.tarefas??[]),id]})); }
