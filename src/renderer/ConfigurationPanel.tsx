@@ -230,15 +230,19 @@ export default function ConfigurationPanel({ initial, onSave, onSaveLayout, onCl
           "ANÁLISE DOS ATENDIMENTOS"
         ];
         const currentOrder = snapshot.layout.ordemTarefas[selectedProfile.id] ?? [];
+        const profileTaskIds = selectedProfile.tarefas ?? [];
         const taskById = new Map(snapshot.tarefas.tarefas.map((t:any)=>[t.id,t]));
-        const desiredIds = desiredNames.flatMap(name => currentOrder.filter((id:string)=>{
+        const desiredIds = desiredNames.flatMap(name => profileTaskIds.filter((id:string)=>{
           const task:any = taskById.get(id);
-          return task?.nome?.trim().toLocaleUpperCase("pt-BR")===name;
+          return task?.ativo!==false && task?.nome?.trim().toLocaleUpperCase("pt-BR")===name;
         }));
         const desiredSet = new Set(desiredIds);
+        const remainingIds = profileTaskIds.filter((id:string)=>!desiredSet.has(id));
+        const validCurrentOrder = currentOrder.filter((id:string)=>profileTaskIds.includes(id));
         snapshot.layout.ordemTarefas[selectedProfile.id] = [
           ...desiredIds,
-          ...currentOrder.filter((id:string)=>!desiredSet.has(id))
+          ...validCurrentOrder.filter((id:string)=>!desiredSet.has(id)),
+          ...remainingIds.filter((id:string)=>!validCurrentOrder.includes(id))
         ];
       }
       if(onSaveLayout) await onSaveLayout(snapshot.layout); else await onSave(snapshot);
