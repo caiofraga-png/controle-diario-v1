@@ -229,14 +229,14 @@ export default function ConfigurationPanel({ initial, onSave, onSaveLayout, onCl
           "SOLICITAÇÃO DE CANCELAMENTO - ENCERRADOS",
           "ANÁLISE DOS ATENDIMENTOS"
         ];
-        const currentOrder = snapshot.layout.ordemTarefas[selectedId] ?? [];
+        const currentOrder = snapshot.layout.ordemTarefas[selectedProfile.id] ?? [];
         const taskById = new Map(snapshot.tarefas.tarefas.map((t:any)=>[t.id,t]));
         const desiredIds = desiredNames.flatMap(name => currentOrder.filter((id:string)=>{
           const task:any = taskById.get(id);
           return task?.nome?.trim().toLocaleUpperCase("pt-BR")===name;
         }));
         const desiredSet = new Set(desiredIds);
-        snapshot.layout.ordemTarefas[selectedId] = [
+        snapshot.layout.ordemTarefas[selectedProfile.id] = [
           ...desiredIds,
           ...currentOrder.filter((id:string)=>!desiredSet.has(id))
         ];
