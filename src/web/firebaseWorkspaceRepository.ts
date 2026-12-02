@@ -44,7 +44,7 @@ export class FirebaseWorkspaceRepository {
         ["ESTATÍSTICA - MANUTENÇÃO"],
         ["MANUTENÇÕES ATRASADAS", "VISITA EM ATRASO POR E-MAIL"],
         ["CONECTADOS COM VISITA"],
-        ["SOLICIT CANCEL - ENCERRADOS", "SOLICITAÇÃO DE CANCELAMENTO - ENCERRADOS"],
+        ["SOLICITAÇÃO DE CANCELAMENTO - ENCERRADOS"],
         ["ANÁLISE DOS ATENDIMENTOS"],
       ];
       const profileTaskIds = backofficeProfile.tarefas;
