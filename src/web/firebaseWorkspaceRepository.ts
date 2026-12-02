@@ -40,19 +40,20 @@ export class FirebaseWorkspaceRepository {
       profile => profile.nome.trim().toLocaleUpperCase("pt-BR") === "BACKOFFICE ANALISTA",
     );
     if (backofficeProfile) {
-      const requiredTaskNames = [
-        "ESTATÍSTICA - MANUTENÇÃO",
-        "VISITA EM ATRASO POR E-MAIL",
-        "CONECTADOS COM VISITA",
-        "SOLICITAÇÃO DE CANCELAMENTO - ENCERRADOS",
-        "ANÁLISE DOS ATENDIMENTOS",
+      const requiredTaskAliases = [
+        ["ESTATÍSTICA - MANUTENÇÃO"],
+        ["MANUTENÇÕES ATRASADAS", "VISITA EM ATRASO POR E-MAIL"],
+        ["CONECTADOS COM VISITA"],
+        ["SOLICIT CANCEL - ENCERRADOS", "SOLICITAÇÃO DE CANCELAMENTO - ENCERRADOS"],
+        ["ANÁLISE DOS ATENDIMENTOS"],
       ];
       const profileTaskIds = backofficeProfile.tarefas;
       const taskById = new Map(configuracao.tarefas.tarefas.map(task => [task.id, task]));
-      const prioritizedIds = requiredTaskNames.flatMap(name =>
+      const prioritizedIds = requiredTaskAliases.flatMap(aliases =>
         profileTaskIds.filter(id => {
           const task = taskById.get(id);
-          return task?.ativo !== false && task?.nome.trim().toLocaleUpperCase("pt-BR") === name;
+          const taskName = task?.nome.trim().toLocaleUpperCase("pt-BR");
+          return task?.ativo !== false && aliases.includes(taskName ?? "");
         }),
       );
       const prioritizedSet = new Set(prioritizedIds);
