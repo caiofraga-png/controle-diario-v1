@@ -189,7 +189,7 @@ export async function inspectAdministrativeBackup(file: File, password: string):
   const collections = payload.collections as Record<string, unknown>;
   const legacyCollections = ["users", "users/*/private-data", "accessRequests", "adminAudit", "organizationContacts", "organizationSectors", "Expediente", "settings", "sharedPromotions", "sharedTaskCatalog", "featurePermissions"];
   const expectedCollections = payload.schemaVersion === 1 ? legacyCollections : ["users", "users/*/private-data", ...ROOT_COLLECTIONS, ...INSTITUTIONAL_SUBCOLLECTIONS];
-  if (![1, 2].includes(Number(payload.schemaVersion)) || Object.keys(collections).length !== expectedCollections.length
+  if (![1, 2, 3].includes(Number(payload.schemaVersion)) || Object.keys(collections).length !== expectedCollections.length
     || expectedCollections.some((name) => !Object.prototype.hasOwnProperty.call(collections, name))) {
     throw new Error("O backup está incompleto: faltam coleções obrigatórias ou há coleções desconhecidas.");
   }
