@@ -220,31 +220,6 @@ export default function ConfigurationPanel({ initial, onSave, onSaveLayout, onCl
   async function saveLayout(){
     const snapshot=clone(draft);
     try{
-      const selectedProfile = snapshot.perfis.perfis.find((p:any)=>p.id===selectedId);
-      if(selectedProfile?.nome?.trim().toLocaleUpperCase("pt-BR")==="BACKOFFICE ANALISTA"){
-        const desiredNames = [
-          "ESTATÍSTICA - MANUTENÇÃO",
-          "VISITA EM ATRASO POR E-MAIL",
-          "CONECTADOS COM VISITA",
-          "SOLICITAÇÃO DE CANCELAMENTO - ENCERRADOS",
-          "ANÁLISE DOS ATENDIMENTOS"
-        ];
-        const currentOrder = snapshot.layout.ordemTarefas[selectedProfile.id] ?? [];
-        const profileTaskIds = selectedProfile.tarefas ?? [];
-        const taskById = new Map(snapshot.tarefas.tarefas.map((t:any)=>[t.id,t]));
-        const desiredIds = desiredNames.flatMap(name => profileTaskIds.filter((id:string)=>{
-          const task:any = taskById.get(id);
-          return task?.ativo!==false && task?.nome?.trim().toLocaleUpperCase("pt-BR")===name;
-        }));
-        const desiredSet = new Set(desiredIds);
-        const remainingIds = profileTaskIds.filter((id:string)=>!desiredSet.has(id));
-        const validCurrentOrder = currentOrder.filter((id:string)=>profileTaskIds.includes(id));
-        snapshot.layout.ordemTarefas[selectedProfile.id] = [
-          ...desiredIds,
-          ...validCurrentOrder.filter((id:string)=>!desiredSet.has(id)),
-          ...remainingIds.filter((id:string)=>!validCurrentOrder.includes(id))
-        ];
-      }
       if(onSaveLayout) await onSaveLayout(snapshot.layout); else await onSave(snapshot);
       setDraft(clone(snapshot));
       setLocalMessage("LAYOUT SALVO E CONFIRMADO.");
