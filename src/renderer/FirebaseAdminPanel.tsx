@@ -501,8 +501,8 @@ export default function FirebaseAdminPanel() {
       <h3>Catálogo compartilhado de perfis</h3>
       <p>O catálogo é comum à organização. A configuração de layout continua individual. A inicialização usa a configuração atual da conta gerencial autenticada e não substitui o histórico.</p>
       {isAdministrator && <div style={{ display: "grid", gap: 8, marginTop: 12 }}>
-        <p>Compare o catálogo institucional com as configurações antigas de todos os colaboradores. Esta operação é exclusivamente de leitura.</p>
-        <button type="button" disabled={busy || !catalogReady} onClick={() => void auditInstitutionalCatalog()}>Executar auditoria comparativa (somente leitura)</button>
+        <p>A segunda auditoria confere os layouts pessoais diretamente contra o catálogo institucional. As configurações antigas são exibidas apenas para comparação. Esta operação é exclusivamente de leitura.</p>
+        <button type="button" disabled={busy || !catalogReady} onClick={() => void auditInstitutionalCatalog()}>Executar segunda auditoria de layouts (somente leitura)</button>
         {!catalogReady && <small>Inicialize o catálogo institucional antes de executar a comparação.</small>}
         {catalogAuditReport && <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", maxHeight: 520, overflow: "auto", padding: 12, border: "1px solid #ccc", borderRadius: 8 }}>{catalogAuditReport}</pre>}
       </div>}
