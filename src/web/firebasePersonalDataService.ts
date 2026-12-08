@@ -92,6 +92,17 @@ export class FirebasePersonalDataService {
     // Confirm the personal layout was actually persisted before reporting success.
     const savedSnapshot = await getDoc(layoutRef);
     if (!savedSnapshot.exists()) throw new Error("NÃO FOI POSSÍVEL CONFIRMAR A GRAVAÇÃO DO LAYOUT PESSOAL. TENTE NOVAMENTE.");
+
+    // Confirm the exact task order, not merely the existence of the document.
+    const savedOrders = savedSnapshot.data()?.ordemTarefas;
+    for (const [profileId, requestedOrder] of Object.entries(validated.ordemTarefas)) {
+      const persistedOrder = savedOrders?.[profileId];
+      if (!Array.isArray(persistedOrder) ||
+          persistedOrder.length !== requestedOrder.length ||
+          persistedOrder.some((taskId: unknown, index: number) => taskId !== requestedOrder[index])) {
+        throw new Error("O FIREBASE NÃO CONFIRMOU A ORDEM DAS TAREFAS SOLICITADA. A ALTERAÇÃO NÃO FOI APLICADA; TENTE NOVAMENTE.");
+      }
+    }
   }
 
   async loadThemePreference(): Promise<ThemePreference> {
