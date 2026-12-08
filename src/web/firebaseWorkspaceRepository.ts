@@ -34,41 +34,6 @@ export class FirebaseWorkspaceRepository {
         })
       : personalConfiguration;
 
-    // Apply and persist the required task order automatically when loading the
-    // user's configuration, rather than relying on a manual Layout save.
-    const backofficeProfile = configuracao.perfis.perfis.find(
-      profile => profile.nome.trim().toLocaleUpperCase("pt-BR") === "BACKOFFICE ANALISTA",
-    );
-    if (backofficeProfile) {
-      const requiredTaskAliases = [
-        ["ESTATÍSTICA - MANUTENÇÃO"],
-        ["MANUTENÇÕES ATRASADAS", "VISITA EM ATRASO POR E-MAIL"],
-        ["CONECTADOS COM VISITA"],
-        ["SOLICITAÇÃO DE CANCELAMENTO - ENCERRADOS"],
-        ["ANÁLISE DOS ATENDIMENTOS"],
-      ];
-      const profileTaskIds = backofficeProfile.tarefas;
-      const taskById = new Map(configuracao.tarefas.tarefas.map(task => [task.id, task]));
-      const prioritizedIds = requiredTaskAliases.flatMap(aliases =>
-        profileTaskIds.filter(id => {
-          const task = taskById.get(id);
-          const taskName = task?.nome.trim().toLocaleUpperCase("pt-BR");
-          return task?.ativo !== false && aliases.includes(taskName ?? "");
-        }),
-      );
-      const prioritizedSet = new Set(prioritizedIds);
-      const existingOrder = configuracao.layout.ordemTarefas[backofficeProfile.id] ?? [];
-      const newOrder = [
-        ...prioritizedIds,
-        ...existingOrder.filter(id => profileTaskIds.includes(id) && !prioritizedSet.has(id)),
-        ...profileTaskIds.filter(id => !prioritizedSet.has(id) && !existingOrder.includes(id)),
-      ];
-      if (JSON.stringify(existingOrder) !== JSON.stringify(newOrder)) {
-        configuracao.layout.ordemTarefas[backofficeProfile.id] = newOrder;
-        await this.personal.saveLayout(configuracao.layout);
-      }
-    }
-
     // Personal task text overrides are private to the signed-in collaborator.
     // They are layered over the latest institutional template at read time.
     const { auth, db } = requireFirebase();
