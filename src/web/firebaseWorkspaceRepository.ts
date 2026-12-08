@@ -38,23 +38,32 @@ export class FirebaseWorkspaceRepository {
 
   async load(confirmLayoutFromServer = false, expectedLayout?: Configuracao["layout"]): Promise<LoadedData> {
     const loadedConfiguration = await this.personal.loadConfiguration(confirmLayoutFromServer);
-    if (expectedLayout) assertLayoutOrders("LEITURA DIRETA DO DOCUMENTO PESSOAL NO FIREBASE", expectedLayout.ordemTarefas, loadedConfiguration?.layout.ordemTarefas);
-    const personalConfiguration = normalizeConfiguration(loadedConfiguration ?? defaultConfiguration());
-    if (expectedLayout) assertLayoutOrders("NORMALIZAÇÃO DA CONFIGURAÇÃO PESSOAL", expectedLayout.ordemTarefas, personalConfiguration.layout.ordemTarefas);
-    if (!loadedConfiguration) {
-      await this.personal.saveConfiguration(personalConfiguration);
-    }
+    const sourceConfiguration = loadedConfiguration ?? defaultConfiguration();
 
+    // Carrega primeiro o catálogo institucional. O layout é pessoal, mas seus
+    // IDs de perfil e tarefa precisam ser reconciliados contra esse catálogo,
+    // não contra uma cópia pessoal antiga de tarefas e perfis.
     const sharedCatalog = await loadSharedTaskCatalog();
     const configuracao: Configuracao = sharedCatalog
       ? normalizeConfiguration({
           tarefas: sharedCatalog.tarefas,
           perfis: sharedCatalog.perfis,
           email: sharedCatalog.email,
-          layout: personalConfiguration.layout,
+          layout: sourceConfiguration.layout,
         })
-      : personalConfiguration;
-    if (expectedLayout) assertLayoutOrders("MESCLAGEM COM O CATÁLOGO INSTITUCIONAL", expectedLayout.ordemTarefas, configuracao.layout.ordemTarefas);
+      : normalizeConfiguration(sourceConfiguration);
+
+    if (expectedLayout) {
+      assertLayoutOrders(
+        sharedCatalog ? "MESCLAGEM COM O CATÁLOGO INSTITUCIONAL" : "NORMALIZAÇÃO DA CONFIGURAÇÃO PESSOAL",
+        expectedLayout.ordemTarefas,
+        configuracao.layout.ordemTarefas,
+      );
+    }
+
+    if (!loadedConfiguration) {
+      await this.personal.saveConfiguration(normalizeConfiguration(sourceConfiguration));
+    }
 
     // Personal task text overrides are private to the signed-in collaborator.
     // They are layered over the latest institutional template at read time.
