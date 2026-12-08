@@ -78,6 +78,16 @@ export class FirebasePersonalDataService {
 
   async saveConfiguration(config: Configuracao): Promise<void> {
     const uid = this.currentUserId();
+    const { db } = requireFirebase();
+
+    // Este método existe somente para compatibilidade com instalações antigas.
+    // Com o catálogo institucional ativo, tarefas, perfis e e-mails não podem
+    // voltar a ser gravados como cópias particulares de cada colaborador.
+    const sharedCatalogSnapshot = await getDoc(doc(db, "sharedTaskCatalog", "current"));
+    if (sharedCatalogSnapshot.exists()) {
+      throw new Error("O CATÁLOGO INSTITUCIONAL JÁ ESTÁ ATIVO. SOMENTE O LAYOUT PESSOAL PODE SER SALVO NESTA CONFIGURAÇÃO.");
+    }
+
     const validated: Configuracao = {
       tarefas: validateTarefas(config.tarefas),
       perfis: validatePerfis(config.perfis),
@@ -85,7 +95,6 @@ export class FirebasePersonalDataService {
       layout: validateLayout(config.layout),
     };
 
-    const { db } = requireFirebase();
     const batch = writeBatch(db);
     for (const kind of CONFIG_KINDS) {
       batch.set(
