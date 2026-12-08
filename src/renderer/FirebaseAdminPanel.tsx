@@ -19,6 +19,7 @@ import type { OrganizationalContact, OrganizationalSector, OrganizationalUser } 
 import { signInWithCorporateGoogle, signOutCorporateGoogle } from "../web/firebaseAuthService";
 import { FirebasePersonalDataService } from "../web/firebasePersonalDataService";
 import { loadSharedTaskCatalog, saveSharedTaskCatalog } from "../web/firebaseSharedTaskCatalogService";
+import { runInstitutionalCatalogAudit } from "../web/firebaseCatalogAuditService";
 import { exportAdministrativeBackup, inspectAdministrativeBackup, restoreAdministrativeBackup, type BackupInspection } from "../web/firebaseAdminBackupService";
 
 type RequestItem = { id: string; uid?: string; email?: string; status?: string };
@@ -48,6 +49,7 @@ export default function FirebaseAdminPanel() {
   const [catalogProfiles, setCatalogProfiles] = useState<Array<{ id: string; nome: string; ativo: boolean }>>([]);
   const [catalogReady, setCatalogReady] = useState(false);
   const [catalogPreflight, setCatalogPreflight] = useState<string>("");
+  const [catalogAuditReport, setCatalogAuditReport] = useState<string>("");
   const [backupPassword, setBackupPassword] = useState("");
   const [backupPasswordConfirm, setBackupPasswordConfirm] = useState("");
   const [restorePassword, setRestorePassword] = useState("");
@@ -256,6 +258,25 @@ export default function FirebaseAdminPanel() {
     try { await setAccountStatus(user.uid, status); await refresh(); }
     catch (error) { setMessage(error instanceof Error ? error.message : "Falha ao atualizar a conta."); }
     finally { setBusy(false); }
+  }
+
+  async function auditInstitutionalCatalog() {
+    if (!isAdministrator) {
+      setMessage("A auditoria completa do catálogo é exclusiva de administradores.");
+      return;
+    }
+    setBusy(true);
+    setMessage("");
+    setCatalogAuditReport("");
+    try {
+      const report = await runInstitutionalCatalogAudit();
+      setCatalogAuditReport(report);
+      setMessage("Auditoria concluída. Nenhum dado foi alterado.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Falha ao auditar o catálogo institucional.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function inspectSharedCatalogSource() {
@@ -479,6 +500,12 @@ export default function FirebaseAdminPanel() {
     <section>
       <h3>Catálogo compartilhado de perfis</h3>
       <p>O catálogo é comum à organização. A configuração de layout continua individual. A inicialização usa a configuração atual da conta gerencial autenticada e não substitui o histórico.</p>
+      {isAdministrator && <div style={{ display: "grid", gap: 8, marginTop: 12 }}>
+        <p>Compare o catálogo institucional com as configurações antigas de todos os colaboradores. Esta operação é exclusivamente de leitura.</p>
+        <button type="button" disabled={busy || !catalogReady} onClick={() => void auditInstitutionalCatalog()}>Executar auditoria comparativa (somente leitura)</button>
+        {!catalogReady && <small>Inicialize o catálogo institucional antes de executar a comparação.</small>}
+        {catalogAuditReport && <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", maxHeight: 520, overflow: "auto", padding: 12, border: "1px solid #ccc", borderRadius: 8 }}>{catalogAuditReport}</pre>}
+      </div>}
       {catalogReady
         ? <p>Catálogo compartilhado carregado: {catalogProfiles.length} perfis ativos.</p>
         : <><p>Nenhum catálogo compartilhado foi inicializado. Antes de qualquer gravação, gere e revise o relatório da configuração desta conta.</p><button type="button" disabled={busy} onClick={() => void inspectSharedCatalogSource()}>Conferir configuração (somente leitura)</button></>}
