@@ -170,7 +170,7 @@ export class FirebaseWorkflowService {
     await diagnoseFirebaseStep("salvar layout pessoal do usuário", () => this.workspace.saveLayout(layout));
     const confirmed = await diagnoseFirebaseStep(
       "confirmar layout pessoal salvo",
-      () => this.workspace.load(true),
+      () => this.workspace.load(true, layout),
     );
 
     // Compare the order requested by the editor with the final configuration
