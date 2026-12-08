@@ -188,8 +188,25 @@ export class FirebaseWorkflowService {
         requested.length !== received.length ||
         requested.some((taskId, index) => taskId !== received[index])
       ) {
+        const taskNames = new Map(
+          confirmed.configuracao.tarefas.tarefas.map(task => [task.id, task.nome]),
+        );
+        const describeOrder = (order: string[]) => order.length
+          ? order.map((taskId, index) => {
+              const name = taskNames.get(taskId);
+              return `${index + 1}. ${name ? `${name} [${taskId}]` : `ID não encontrado [${taskId}]`}`;
+            }).join(" | ")
+          : "(vazia)";
+        const profileName = confirmed.configuracao.perfis.perfis.find(
+          profile => profile.id === profileId,
+        )?.nome;
         throw new Error(
-          `O LAYOUT FOI GRAVADO, MAS A ORDEM DAS TAREFAS DO PERFIL "${profileId}" FOI ALTERADA AO RECARREGAR. A TELA NÃO CONFIRMOU A ALTERAÇÃO.`,
+          [
+            `DIVERGÊNCIA AO RECARREGAR A ORDEM DAS TAREFAS DO PERFIL "${profileName ?? profileId}" (${profileId}).`,
+            `ORDEM ENVIADA: ${describeOrder(requested)}.`,
+            `ORDEM RECEBIDA DO FIREBASE: ${describeOrder(received)}.`,
+            "O LAYOUT FOI GRAVADO, MAS A CONFIGURAÇÃO FINAL NÃO PRESERVOU A MESMA ORDEM.",
+          ].join(" "),
         );
       }
     }
