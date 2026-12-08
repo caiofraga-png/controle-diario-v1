@@ -17,8 +17,8 @@ export class FirebaseWorkspaceRepository {
     private readonly operational = new FirebaseOperationalService(),
   ) {}
 
-  async load(): Promise<LoadedData> {
-    const loadedConfiguration = await this.personal.loadConfiguration();
+  async load(confirmLayoutFromServer = false): Promise<LoadedData> {
+    const loadedConfiguration = await this.personal.loadConfiguration(confirmLayoutFromServer);
     const personalConfiguration = normalizeConfiguration(loadedConfiguration ?? defaultConfiguration());
     if (!loadedConfiguration) {
       await this.personal.saveConfiguration(personalConfiguration);
