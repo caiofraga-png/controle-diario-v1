@@ -93,3 +93,12 @@ test("valida vínculos entre publicações, notificações e histórico de manut
     ...history, data: { maintenanceId: "m1", after: { title: "Outro título" } },
   }]), /diverge no campo title/);
 });
+
+test("identifica cópias pessoais antigas do catálogo institucional sem bloquear o layout", async () => {
+  const { isLegacyInstitutionalCopyPath } = await import("../src/web/backupRestoreCore.ts");
+  assert.equal(isLegacyInstitutionalCopyPath("users/alice/configuration/tarefas"), true);
+  assert.equal(isLegacyInstitutionalCopyPath("users/alice/configuration/perfis"), true);
+  assert.equal(isLegacyInstitutionalCopyPath("users/alice/configuration/email"), true);
+  assert.equal(isLegacyInstitutionalCopyPath("users/alice/configuration/layout"), false);
+  assert.equal(isLegacyInstitutionalCopyPath("users/alice/preferences/appearance"), false);
+});

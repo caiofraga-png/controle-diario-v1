@@ -1,6 +1,6 @@
 export type BackupPayloadForCrypto = {
   format: "controle-diario-admin-backup";
-  schemaVersion: 1 | 2;
+  schemaVersion: 1 | 2 | 3;
   createdAt: string;
   projectId: string;
   createdBy: { uid: string; email: string };

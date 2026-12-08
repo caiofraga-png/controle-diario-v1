@@ -1,12 +1,12 @@
 import { collection, doc, getDoc, getDocs, runTransaction, serverTimestamp, Timestamp, type DocumentData, type QueryDocumentSnapshot } from "firebase/firestore";
 import { requireFirebase } from "./firebaseClient";
 import { encryptBackupPayload, decryptBackupEnvelope, assertBackupProject, type EncryptedBackupEnvelope } from "./backupCrypto";
-import { assertBackupRelationships, assertRestoreDocumentIdentity, restoreMissingDocuments } from "./backupRestoreCore";
+import { assertBackupRelationships, assertRestoreDocumentIdentity, isLegacyInstitutionalCopyPath, restoreMissingDocuments } from "./backupRestoreCore";
 
 type BackupDocument = { id: string; path: string; data: Record<string, unknown> };
 export type BackupPayload = {
   format: "controle-diario-admin-backup";
-  schemaVersion: 1 | 2;
+  schemaVersion: 1 | 2 | 3;
   createdAt: string;
   projectId: string;
   createdBy: { uid: string; email: string };
@@ -24,7 +24,7 @@ const INSTITUTIONAL_SUBCOLLECTIONS = ["externalMaintenances/*/history"] as const
 // Firestore Web SDK não lista subcoleções dinamicamente. Manter esta relação
 // sincronizada com os caminhos efetivamente utilizados pela aplicação.
 const USER_DOCUMENTS = [
-  "configuration/tarefas", "configuration/perfis", "configuration/email", "configuration/layout",
+  "configuration/layout",
   "preferences/appearance", "preferences/workSchedule", "preferences/notifications", "preferences/attendance", "calendar/dados", "operational/currentState",
 ] as const;
 const USER_COLLECTIONS = [
@@ -96,14 +96,14 @@ export async function exportAdministrativeBackup(password: string): Promise<{ fi
 
   const payload: BackupPayload = {
     format: "controle-diario-admin-backup",
-    schemaVersion: 2,
+    schemaVersion: 3,
     createdAt: new Date().toISOString(),
     projectId: app.options.projectId ?? "desconhecido",
     createdBy: { uid: actor.uid, email: actor.email ?? "" },
     scope: [
       "Coleções institucionais, incluindo manutenções, avisos de inadimplência, notificações e anexos compartilhados",
       "Históricos subordinados às manutenções externas",
-      "Documentos e subcoleções privadas atualmente conhecidos de todos os usuários",
+      "Layouts e subcoleções privadas atualmente conhecidos de todos os usuários; tarefas, perfis e e-mails permanecem no catálogo institucional",
       "Expedientes em andamento e históricos individuais",
     ],
     collections,
@@ -142,7 +142,7 @@ export type BackupInspection = {
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
-function allowedBackupPath(path: string): boolean {
+function allowedBackupPath(path: string, schemaVersion: number): boolean {
   const parts = path.split("/");
   if (parts.some((part) => !part || part === "." || part === "..")) return false;
   // Firestore document paths always have an even number of segments.
@@ -151,6 +151,7 @@ function allowedBackupPath(path: string): boolean {
   if (root === "users") {
     if (parts.length === 2) return true;
     const relativeDocumentPath = parts.slice(2).join("/");
+    if (schemaVersion >= 3 && isLegacyInstitutionalCopyPath(path)) return false;
     if (USER_DOCUMENTS.includes(relativeDocumentPath as typeof USER_DOCUMENTS[number])) return true;
     const relativeCollectionPath = parts.slice(2, -1).join("/");
     return USER_COLLECTIONS.includes(relativeCollectionPath as typeof USER_COLLECTIONS[number]);
@@ -179,7 +180,7 @@ export async function inspectAdministrativeBackup(file: File, password: string):
   let payload: unknown;
   try { payload = JSON.parse(new TextDecoder().decode(plaintext)); }
   catch { throw new Error("O conteúdo descriptografado não é um backup válido."); }
-  if (!isRecord(payload) || payload.format !== "controle-diario-admin-backup" || ![1, 2].includes(Number(payload.schemaVersion))
+  if (!isRecord(payload) || payload.format !== "controle-diario-admin-backup" || ![1, 2, 3].includes(Number(payload.schemaVersion))
     || typeof payload.projectId !== "string" || typeof payload.createdAt !== "string"
     || !isRecord(payload.createdBy) || !isRecord(payload.collections)) {
     throw new Error("O conteúdo do backup não corresponde ao formato esperado.");
@@ -202,7 +203,7 @@ export async function inspectAdministrativeBackup(file: File, password: string):
     if (!Array.isArray(value)) throw new Error(`A coleção ${collectionName} possui estrutura inválida.`);
     for (const entry of value) {
       if (!isRecord(entry) || typeof entry.id !== "string" || typeof entry.path !== "string"
-        || !isRecord(entry.data) || !allowedBackupPath(entry.path)
+        || !isRecord(entry.data) || !allowedBackupPath(entry.path, Number(payload.schemaVersion))
         || entry.path.split("/").at(-1) !== entry.id) {
         throw new Error(`Documento inválido ou caminho não autorizado no backup: ${collectionName}.`);
       }
@@ -230,7 +231,7 @@ export async function inspectAdministrativeBackup(file: File, password: string):
     if (uniquePaths.has(item.path)) throw new Error(`O backup contém o caminho duplicado ${item.path}.`);
     uniquePaths.add(item.path);
   }
-  if (payload.schemaVersion === 2) assertBackupRelationships(allDocuments);
+  if (payload.schemaVersion >= 2) assertBackupRelationships(allDocuments);
   const checks = await Promise.all(allDocuments.map(async (item) => ({
     path: item.path, exists: (await getDoc(doc(db, item.path))).exists(),
   })));
@@ -278,7 +279,7 @@ export async function restoreAdministrativeBackup(
   if (!inspection?.payload || inspection.projectId !== (app.options.projectId ?? "")
     || inspection.payload.projectId !== inspection.projectId
     || inspection.payload.format !== "controle-diario-admin-backup"
-    || ![1, 2].includes(Number(inspection.payload.schemaVersion))) {
+    || ![1, 2, 3].includes(Number(inspection.payload.schemaVersion))) {
     throw new Error("A prévia não corresponde a um backup validado deste projeto. Faça a conferência novamente.");
   }
   const backupCollections = inspection.payload.collections;
@@ -302,7 +303,7 @@ export async function restoreAdministrativeBackup(
     }
     for (const candidate of value) {
       if (!isRecord(candidate) || typeof candidate.id !== "string" || typeof candidate.path !== "string"
-        || !isRecord(candidate.data) || !allowedBackupPath(candidate.path)
+        || !isRecord(candidate.data) || !allowedBackupPath(candidate.path, Number(inspection.payload.schemaVersion))
         || candidate.path.split("/").at(-1) !== candidate.id || paths.has(candidate.path)) {
         throw new Error("O backup contém caminhos duplicados ou documentos inválidos. Nenhum dado foi restaurado.");
       }
@@ -324,7 +325,7 @@ export async function restoreAdministrativeBackup(
     }
   }
 
-  if (inspection.payload.schemaVersion === 2) assertBackupRelationships(documents);
+  if (inspection.payload.schemaVersion >= 2) assertBackupRelationships(documents);
 
   // Restaura primeiro os cadastros exigidos pelos vínculos organizacionais.
   const restorePriority = (path: string) => {
