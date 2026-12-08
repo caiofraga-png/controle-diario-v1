@@ -38,7 +38,9 @@ export class FirebaseWorkspaceRepository {
 
   async load(confirmLayoutFromServer = false, expectedLayout?: Configuracao["layout"]): Promise<LoadedData> {
     const loadedConfiguration = await this.personal.loadConfiguration(confirmLayoutFromServer);
-    if (expectedLayout) assertLayoutOrders("LEITURA DIRETA DO DOCUMENTO PESSOAL NO FIREBASE", expectedLayout.ordemTarefas, loadedConfiguration?.layout.ordemTarefas);\n    const personalConfiguration = normalizeConfiguration(loadedConfiguration ?? defaultConfiguration());\n    if (expectedLayout) assertLayoutOrders("NORMALIZAÇÃO DA CONFIGURAÇÃO PESSOAL", expectedLayout.ordemTarefas, personalConfiguration.layout.ordemTarefas);
+    if (expectedLayout) assertLayoutOrders("LEITURA DIRETA DO DOCUMENTO PESSOAL NO FIREBASE", expectedLayout.ordemTarefas, loadedConfiguration?.layout.ordemTarefas);
+    const personalConfiguration = normalizeConfiguration(loadedConfiguration ?? defaultConfiguration());
+    if (expectedLayout) assertLayoutOrders("NORMALIZAÇÃO DA CONFIGURAÇÃO PESSOAL", expectedLayout.ordemTarefas, personalConfiguration.layout.ordemTarefas);
     if (!loadedConfiguration) {
       await this.personal.saveConfiguration(personalConfiguration);
     }
@@ -52,6 +54,7 @@ export class FirebaseWorkspaceRepository {
           layout: personalConfiguration.layout,
         })
       : personalConfiguration;
+    if (expectedLayout) assertLayoutOrders("MESCLAGEM COM O CATÁLOGO INSTITUCIONAL", expectedLayout.ordemTarefas, configuracao.layout.ordemTarefas);
 
     // Personal task text overrides are private to the signed-in collaborator.
     // They are layered over the latest institutional template at read time.
