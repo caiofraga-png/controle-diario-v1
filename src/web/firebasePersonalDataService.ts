@@ -2,6 +2,7 @@ import {
   doc,
   getDoc,
   getDocFromServer,
+  runTransaction,
   serverTimestamp,
   setDoc,
   writeBatch,
@@ -103,6 +104,28 @@ export class FirebasePersonalDataService {
       );
     }
     await batch.commit();
+  }
+
+  async initializeLayoutIfMissing(layout: Configuracao["layout"]): Promise<void> {
+    const uid = this.currentUserId();
+    const validated = validateLayout(layout);
+    const { db } = requireFirebase();
+    const layoutRef = doc(db, "users", uid, "configuration", "layout");
+
+    // Inicialização idempotente: se outra sessão já criou o layout,
+    // preserva o documento existente em vez de substituí-lo.
+    await runTransaction(db, async (transaction) => {
+      const existing = await transaction.get(layoutRef);
+      if (!existing.exists()) {
+        transaction.set(layoutRef, { ...validated, updatedAt: serverTimestamp() });
+      }
+    });
+
+    const savedSnapshot = await getDocFromServer(layoutRef);
+    if (!savedSnapshot.exists()) {
+      throw new Error("NÃO FOI POSSÍVEL CONFIRMAR A INICIALIZAÇÃO DO LAYOUT PESSOAL.");
+    }
+    validateLayout(savedSnapshot.data());
   }
 
   async saveLayout(layout: Configuracao["layout"]): Promise<void> {

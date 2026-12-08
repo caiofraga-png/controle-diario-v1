@@ -68,7 +68,12 @@ export class FirebaseWorkspaceRepository {
       );
     }
 
-    if (!sharedCatalog && !loadedConfiguration) {
+    if (sharedCatalog && !personalLayout) {
+      // Novos colaboradores recebem somente seu layout pessoal inicial.
+      // Tarefas, perfis e e-mails continuam exclusivamente no catálogo institucional.
+      await this.personal.initializeLayoutIfMissing(configuracao.layout);
+    } else if (!sharedCatalog && !loadedConfiguration) {
+      // Compatibilidade temporária para ambientes que ainda não possuem catálogo.
       await this.personal.saveConfiguration(normalizeConfiguration(sourceConfiguration));
     }
 
