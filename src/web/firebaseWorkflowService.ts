@@ -168,7 +168,33 @@ export class FirebaseWorkflowService {
 
   async saveLayout(layout: Configuracao["layout"]): Promise<LoadedData> {
     await diagnoseFirebaseStep("salvar layout pessoal do usuário", () => this.workspace.saveLayout(layout));
-    return diagnoseFirebaseStep("confirmar layout pessoal salvo", () => this.workspace.load(true));
+    const confirmed = await diagnoseFirebaseStep(
+      "confirmar layout pessoal salvo",
+      () => this.workspace.load(true),
+    );
+
+    // Compare the order requested by the editor with the final configuration
+    // returned to the interface after the complete server reload/normalization.
+    const requestedOrders = layout.ordemTarefas ?? {};
+    const confirmedOrders = confirmed.configuracao.layout.ordemTarefas ?? {};
+    const profileIds = new Set([
+      ...Object.keys(requestedOrders),
+      ...Object.keys(confirmedOrders),
+    ]);
+    for (const profileId of profileIds) {
+      const requested = requestedOrders[profileId] ?? [];
+      const received = confirmedOrders[profileId] ?? [];
+      if (
+        requested.length !== received.length ||
+        requested.some((taskId, index) => taskId !== received[index])
+      ) {
+        throw new Error(
+          `O LAYOUT FOI GRAVADO, MAS A ORDEM DAS TAREFAS DO PERFIL "${profileId}" FOI ALTERADA AO RECARREGAR. A TELA NÃO CONFIRMOU A ALTERAÇÃO.`,
+        );
+      }
+    }
+
+    return confirmed;
   }
 
   async saveConfiguration(config: Configuracao): Promise<LoadedData> {
