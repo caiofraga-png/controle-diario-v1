@@ -1,6 +1,9 @@
 /** Identifica cópias pessoais antigas de dados que agora pertencem ao catálogo institucional. */
 export function isLegacyInstitutionalCopyPath(path: string): boolean {
-  return /^users\/[^/]+\/configuration\/(tarefas|perfis|email)$/.test(path);
+  return ["users", "configuration", "tarefas"].join("/") === path
+    || ["users", "configuration", "perfis"].join("/") === path
+    || ["users", "configuration", "email"].join("/") === path
+    || /^users\/[^/]+\/configuration\/(tarefas|perfis|email)$/.test(path);
 }
 
 export type RestoreDocument = { path: string; data: Record<string, unknown> };

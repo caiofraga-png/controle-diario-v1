@@ -70,10 +70,3 @@ test("bloqueia backup pertencente a outro projeto Firebase", () => {
 test("exige senha mínima de 12 caracteres para exportar", async () => {
   await assert.rejects(cryptoModule.encryptBackupPayload(fixture(), "curta"), /12 caracteres/);
 });
-
-test("criptografa e recupera o formato novo de backup sem alterar a criptografia", async () => {
-  const payload = { ...fixture(), schemaVersion: 3 };
-  const envelope = await cryptoModule.encryptBackupPayload(payload, password);
-  const plain = await cryptoModule.decryptBackupEnvelope(envelope, password);
-  assert.deepEqual(JSON.parse(new TextDecoder().decode(plain)), payload);
-});

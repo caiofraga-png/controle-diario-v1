@@ -231,7 +231,7 @@ export async function inspectAdministrativeBackup(file: File, password: string):
     if (uniquePaths.has(item.path)) throw new Error(`O backup contém o caminho duplicado ${item.path}.`);
     uniquePaths.add(item.path);
   }
-  if (payload.schemaVersion >= 2) assertBackupRelationships(allDocuments);
+  if (Number(payload.schemaVersion) >= 2) assertBackupRelationships(allDocuments);
   const checks = await Promise.all(allDocuments.map(async (item) => ({
     path: item.path, exists: (await getDoc(doc(db, item.path))).exists(),
   })));
