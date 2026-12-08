@@ -37,13 +37,20 @@ export class FirebaseWorkspaceRepository {
   ) {}
 
   async load(confirmLayoutFromServer = false, expectedLayout?: Configuracao["layout"]): Promise<LoadedData> {
-    const loadedConfiguration = await this.personal.loadConfiguration(confirmLayoutFromServer);
-    const sourceConfiguration = loadedConfiguration ?? defaultConfiguration();
-
-    // Carrega primeiro o catálogo institucional. O layout é pessoal, mas seus
-    // IDs de perfil e tarefa precisam ser reconciliados contra esse catálogo,
-    // não contra uma cópia pessoal antiga de tarefas e perfis.
+    // O catálogo institucional é consultado antes da configuração pessoal.
+    // Quando existe, somente o layout individual é lido do espaço do usuário.
     const sharedCatalog = await loadSharedTaskCatalog();
+    const loadedConfiguration = sharedCatalog
+      ? null
+      : await this.personal.loadConfiguration(confirmLayoutFromServer);
+    const personalLayout = sharedCatalog
+      ? await this.personal.loadLayout(confirmLayoutFromServer)
+      : null;
+    const sourceConfiguration = loadedConfiguration ?? {
+      ...defaultConfiguration(),
+      ...(personalLayout ? { layout: personalLayout } : {}),
+    };
+
     const configuracao: Configuracao = sharedCatalog
       ? normalizeConfiguration({
           tarefas: sharedCatalog.tarefas,
@@ -61,7 +68,7 @@ export class FirebaseWorkspaceRepository {
       );
     }
 
-    if (!loadedConfiguration) {
+    if (!sharedCatalog && !loadedConfiguration) {
       await this.personal.saveConfiguration(normalizeConfiguration(sourceConfiguration));
     }
 

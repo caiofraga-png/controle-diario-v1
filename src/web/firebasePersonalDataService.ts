@@ -65,6 +65,17 @@ export class FirebasePersonalDataService {
     };
   }
 
+  async loadLayout(confirmFromServer = false): Promise<Configuracao["layout"] | null> {
+    const uid = this.currentUserId();
+    const { db } = requireFirebase();
+    const layoutRef = doc(db, "users", uid, "configuration", "layout");
+    const snapshot = confirmFromServer
+      ? await getDocFromServer(layoutRef)
+      : await getDoc(layoutRef);
+    if (!snapshot.exists()) return null;
+    return validateLayout(snapshot.data());
+  }
+
   async saveConfiguration(config: Configuracao): Promise<void> {
     const uid = this.currentUserId();
     const validated: Configuracao = {
