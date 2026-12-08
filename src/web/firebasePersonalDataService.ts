@@ -1,6 +1,7 @@
 import {
   doc,
   getDoc,
+  getDocFromServer,
   serverTimestamp,
   setDoc,
   writeBatch,
@@ -39,10 +40,12 @@ export class FirebasePersonalDataService {
     return doc(db, "users", uid, "configuration", kind);
   }
 
-  async loadConfiguration(): Promise<Configuracao | null> {
+  async loadConfiguration(confirmLayoutFromServer = false): Promise<Configuracao | null> {
     const uid = this.currentUserId();
     const documents = await Promise.all(
-      CONFIG_KINDS.map((kind) => getDoc(this.configurationRef(uid, kind)))
+      CONFIG_KINDS.map((kind) => confirmLayoutFromServer && kind === "layout"
+        ? getDocFromServer(this.configurationRef(uid, kind))
+        : getDoc(this.configurationRef(uid, kind)))
     );
     const present = documents.map((snapshot) => snapshot.exists());
     if (present.every((exists) => !exists)) return null;
@@ -90,7 +93,7 @@ export class FirebasePersonalDataService {
     await setDoc(layoutRef, { ...validated, updatedAt: serverTimestamp() });
 
     // Confirm the personal layout was actually persisted before reporting success.
-    const savedSnapshot = await getDoc(layoutRef);
+    const savedSnapshot = await getDocFromServer(layoutRef);
     if (!savedSnapshot.exists()) throw new Error("NÃO FOI POSSÍVEL CONFIRMAR A GRAVAÇÃO DO LAYOUT PESSOAL. TENTE NOVAMENTE.");
 
     // Confirm the exact task order, not merely the existence of the document.
