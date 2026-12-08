@@ -6,6 +6,25 @@ import { loadSharedTaskCatalog, saveSharedTaskCatalog, updateSharedTaskCatalog }
 import { requireFirebase } from "./firebaseClient";
 import { collection, deleteField, doc, getDoc, getDocs, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 
+type LayoutOrders = Configuracao["layout"]["ordemTarefas"];
+
+function assertLayoutOrders(
+  stage: string,
+  expected: LayoutOrders,
+  received: LayoutOrders | undefined,
+): void {
+  for (const [profileId, requestedOrder] of Object.entries(expected ?? {})) {
+    const actualOrder = received?.[profileId] ?? [];
+    if (requestedOrder.length !== actualOrder.length ||
+        requestedOrder.some((taskId, index) => taskId !== actualOrder[index])) {
+      throw new Error(
+        `A ORDEM DAS TAREFAS FOI ALTERADA NA ETAPA "${stage}" PARA O PERFIL ${profileId}. ` +
+        `ENVIADA: [${requestedOrder.join(", ")}]. RECEBIDA: [${actualOrder.join(", ")}].`,
+      );
+    }
+  }
+}
+
 /**
  * Shared task/profile/email catalog + private layout and operational state.
  * Existing personal configurations remain the fallback until a manager
@@ -17,9 +36,9 @@ export class FirebaseWorkspaceRepository {
     private readonly operational = new FirebaseOperationalService(),
   ) {}
 
-  async load(confirmLayoutFromServer = false): Promise<LoadedData> {
+  async load(confirmLayoutFromServer = false, expectedLayout?: Configuracao["layout"]): Promise<LoadedData> {
     const loadedConfiguration = await this.personal.loadConfiguration(confirmLayoutFromServer);
-    const personalConfiguration = normalizeConfiguration(loadedConfiguration ?? defaultConfiguration());
+    if (expectedLayout) assertLayoutOrders("LEITURA DIRETA DO DOCUMENTO PESSOAL NO FIREBASE", expectedLayout.ordemTarefas, loadedConfiguration?.layout.ordemTarefas);\n    const personalConfiguration = normalizeConfiguration(loadedConfiguration ?? defaultConfiguration());\n    if (expectedLayout) assertLayoutOrders("NORMALIZAÇÃO DA CONFIGURAÇÃO PESSOAL", expectedLayout.ordemTarefas, personalConfiguration.layout.ordemTarefas);
     if (!loadedConfiguration) {
       await this.personal.saveConfiguration(personalConfiguration);
     }
