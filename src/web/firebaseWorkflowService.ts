@@ -168,7 +168,7 @@ export class FirebaseWorkflowService {
 
   async saveLayout(layout: Configuracao["layout"]): Promise<LoadedData> {
     await diagnoseFirebaseStep("salvar layout pessoal do usuário", () => this.workspace.saveLayout(layout));
-    return diagnoseFirebaseStep("confirmar layout pessoal salvo", () => this.workspace.load());
+    return diagnoseFirebaseStep("confirmar layout pessoal salvo", () => this.workspace.load(true));
   }
 
   async saveConfiguration(config: Configuracao): Promise<LoadedData> {
