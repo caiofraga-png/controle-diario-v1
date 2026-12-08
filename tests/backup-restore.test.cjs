@@ -102,4 +102,4 @@ test("identifica cópias institucionais antigas e preserva o caminho do layout p
   assert.equal(isLegacyInstitutionalCopyPath("users/alice/configuration/layout"), false);
   assert.equal(isLegacyInstitutionalCopyPath("users/configuration/tarefas"), false);
   assert.equal(isLegacyInstitutionalCopyPath("users/alice/preferences/appearance"), false);
-});\n
+});
