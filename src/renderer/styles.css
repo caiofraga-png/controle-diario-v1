@@ -2048,3 +2048,4 @@ html[data-theme="midnight-violet"] .config-embedded .config-tabs button.active {
 .roteiro-text-window .roteiro-text-area-wrap{min-height:0;flex:1 1 auto;}
 .roteiro-text-window .roteiro-text-editor{min-height:0;height:100%;}
 @media (max-height:600px){.roteiro-overlay:not(.roteiro-side){align-items:flex-start;padding:8px;}.roteiro-overlay:not(.roteiro-side) .roteiro-text-window{height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);}}
+\n\n/* Campos de Criação e Roteiro: preserva parágrafos e quebras coladas. */\n.creation-editor,.roteiro-text-editor{white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;line-height:1.5;}\n.creation-editor{overflow-wrap:break-word;}\n
