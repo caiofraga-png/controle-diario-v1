@@ -2053,3 +2053,23 @@ html[data-theme="midnight-violet"] .config-embedded .config-tabs button.active {
 /* Campos de Criação e Roteiro: preserva parágrafos e quebras coladas. */
 .creation-editor,.roteiro-text-editor{white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;line-height:1.5;}
 .creation-editor{overflow-wrap:break-word;}
+
+
+/* Edição de conteúdo extenso: Criação e Roteiro preservam linhas e parágrafos. */
+.config-form .creation-config-editor {
+  min-height: 260px;
+  resize: vertical;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+  line-height: 1.5;
+  font: inherit;
+}
+.config-form label:has(.creation-config-editor) {
+  display: block;
+}
+.creation-config-editor:focus,
+.roteiro-text-editor:focus {
+  outline: 2px solid var(--cd-green-primary);
+  outline-offset: 1px;
+}
