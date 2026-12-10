@@ -68,10 +68,4 @@ jobs:
         run: npx firebase deploy --only firestore:rules,firestore:indexes --project controle-diario-510808 --non-interactive
 
       - name: Publicar canal de homologação
-        uses: FirebaseExtended/action-hosting-deploy@v0
-        with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CONTROLE_DIARIO_510808 }}
-          projectId: controle-diario-510808
-          channelId: homologacao
-          expires: 30d
+        run: npx firebase hosting:channel:deploy homologacao --expires 30d --project controle-diario-510808 --non-interactive
