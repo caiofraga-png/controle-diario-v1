@@ -32,7 +32,7 @@ function columnNumber(letters: string) {
 function extractText(r: Roteiro) {
   const cells = r?.celulas ?? {};
   const entries = Object.entries(cells).flatMap(([key, cell]) => {
-    const match = key.match(/^([A-Z]+)(\\d+)$/);
+    const match = key.match(/^([A-Z]+)(\d+)$/);
     if (!match) return [];
     const value = typeof cell === "string" ? cell : (cell?.valor ?? "");
     return [{ row: Number(match[2]), column: columnNumber(match[1]), value: String(value) }];
@@ -46,8 +46,8 @@ function extractText(r: Roteiro) {
   return Array.from({ length: maxRow - minRow + 1 }, (_, rowOffset) =>
     Array.from({ length: maxColumn - minColumn + 1 }, (_, columnOffset) =>
       values.get(`${minRow + rowOffset}:${minColumn + columnOffset}`) ?? ""
-    ).join("\\t")
-  ).join("\\n");
+    ).join("\t")
+  ).join("\n");
 }
 
 export default function RoteiroEditor({
