@@ -1,4 +1,4 @@
-import type { Email, Perfil, Roteiro, Tarefa } from "../shared/types/domain";
+import type { Email, Perfil, Tarefa } from "../shared/types/domain";
 import type { Configuracao } from "./dataRepository";
 
 function clone<T>(v:T):T { return JSON.parse(JSON.stringify(v)); }
@@ -10,7 +10,7 @@ function uniqueName(items:Array<{nome:string}>, name:string, exceptId?:string) {
   const n=name.trim().toLocaleLowerCase();
   return !items.some(x=>x.nome.trim().toLocaleLowerCase()===n && (exceptId ? (x as any).id!==exceptId : true));
 }
-export function blankRoteiro():Roteiro { return { linhas:50, colunas:5, largurasColunas:[120,120,120,120,120], celulas:{}, mesclas:[], filtro:null }; }
+export function blankRoteiro():string { return ""; }
 export function createTask(config:Configuracao, input:Pick<Tarefa,"nome"|"link"|"criacao">):Tarefa {
   const nome=input.nome.trim(); if(!nome) throw new Error("INFORME O NOME DA TAREFA.");
   if(!uniqueName(config.tarefas.tarefas,nome)) throw new Error("JÁ EXISTE UMA TAREFA COM ESSE NOME.");
