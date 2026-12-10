@@ -467,19 +467,39 @@ function hydrateKnownTaskCreation(config: Configuracao): { config: Configuracao;
   return { config: next, changed };
 }
 
+function legacyRoteiroToText(value: unknown): string {
+  if (typeof value === "string") return value.replace(/\r\n?/g, "\n");
+  if (!value || typeof value !== "object") return "";
+  const cells = (value as any).celulas ?? {};
+  const entries = Object.entries(cells).flatMap(([key, cell]) => {
+    const match = key.match(/^([A-Z]+)(\d+)$/);
+    if (!match) return [];
+    const column = match[1].split("").reduce((total, letter) => total * 26 + letter.charCodeAt(0) - 64, 0);
+    const content = typeof cell === "string" ? cell : (cell as any)?.valor ?? "";
+    return [{ row: Number(match[2]), column, content: String(content) }];
+  });
+  if (!entries.length) return "";
+  const minRow = Math.min(...entries.map(item => item.row));
+  const maxRow = Math.max(...entries.map(item => item.row));
+  const minColumn = Math.min(...entries.map(item => item.column));
+  const maxColumn = Math.max(...entries.map(item => item.column));
+  const cellsByPosition = new Map(entries.map(item => [`${item.row}:${item.column}`, item.content]));
+  return Array.from({ length: maxRow - minRow + 1 }, (_, row) =>
+    Array.from({ length: maxColumn - minColumn + 1 }, (_, column) =>
+      cellsByPosition.get(`${minRow + row}:${minColumn + column}`) ?? ""
+    ).join("\t")
+  ).join("\n");
+}
+
 function hydrateKnownTaskRoteiro(config: Configuracao): { config: Configuracao; changed: boolean } {
   const next = JSON.parse(JSON.stringify(config)) as Configuracao;
   let changed = false;
   for (const task of next.tarefas.tarefas) {
-    const roteiro = KNOWN_TASK_ROTEIRO[task.id];
-    if (roteiro && (!task.roteiro || Object.keys(task.roteiro.celulas ?? {}).length === 0 || Object.keys(task.roteiro.celulas ?? {}).some((key) => !/^[A-Z]+\d+$/.test(key)) || Object.values(task.roteiro.celulas ?? {}).some((cell: any) => typeof cell === "string"))) {
-      const linhas = roteiro.split("\n").length;
-      task.roteiro = {
-        ...task.roteiro,
-        linhas: Math.max(task.roteiro?.linhas ?? 50, linhas),
-        colunas: task.roteiro?.colunas ?? 5,
-        celulas: Object.fromEntries(roteiro.split("\n").map((linha, index) => [`A${index + 1}`, { valor: linha }]))
-      };
+    const current = legacyRoteiroToText(task.roteiro);
+    const fallback = KNOWN_TASK_ROTEIRO[task.id] ?? "";
+    const normalized = current.trim() ? current : fallback;
+    if (task.roteiro !== normalized) {
+      task.roteiro = normalized;
       changed = true;
     }
   }
@@ -561,7 +581,7 @@ export function defaultConfiguration(): Configuracao {
     ["T007","ESTATÍSTICA - MANUTENÇÃO"]
   ].map(([id,nome]) => ({
     id, nome, link: "", criacao: "",
-    roteiro: { linhas: 50, colunas: 5, largurasColunas: [120,120,120,120,120], celulas: {}, mesclas: [], filtro: null },
+    roteiro: "",
     emailsVinculados: id === "T005" || id === "T007" ? [`${id}_EMAIL`] : [], ativo: true
   }));
   const perfis = [
