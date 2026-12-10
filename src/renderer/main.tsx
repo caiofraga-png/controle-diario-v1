@@ -306,8 +306,8 @@ function App() {
     if(!config) return; const next=JSON.parse(JSON.stringify(config)); const t=next.tarefas.tarefas.find((x:any)=>x.id===task.id); if(!t)return; t.criacao=value; setBusy(true); try { const saved=await window.controleDiario.firebase.workflow.salvarTarefa({id:task.id,criacao:value}); setData(saved); setTaskPanel(null); } catch(e){ setMessage(e instanceof Error?e.message:"NÃO FOI POSSÍVEL SALVAR A CRIAÇÃO."); } finally { setBusy(false); }
   }
 
-  async function saveTaskRoteiro(task:any, value:any){
-    if(!config) return; const next=JSON.parse(JSON.stringify(config)); const t=next.tarefas.tarefas.find((x:any)=>x.id===task.id); if(!t)return; t.roteiro=JSON.parse(JSON.stringify(value)); setBusy(true); try { const saved=await window.controleDiario.firebase.workflow.salvarTarefa({id:task.id,roteiro:value}); setData(saved); setRoteiroPanel(null); } catch(e){ setMessage(e instanceof Error?e.message:"NÃO FOI POSSÍVEL SALVAR O ROTEIRO."); } finally { setBusy(false); }
+  async function saveTaskRoteiro(task:any, value:string){
+    if(!config) return; setBusy(true); try { const saved=await window.controleDiario.firebase.workflow.salvarTarefa({id:task.id,roteiro:value}); setData(saved); setRoteiroPanel(null); } catch(e){ setMessage(e instanceof Error?e.message:"NÃO FOI POSSÍVEL SALVAR O ROTEIRO."); } finally { setBusy(false); }
   }
 
   async function resetTaskText(task:any, field:"criacao"|"roteiro", closeEditor:()=>void){
