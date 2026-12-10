@@ -22,28 +22,32 @@ type Props = {
 };
 
 function normalizeMultilineText(value: unknown) {
-  return String(value ?? "")
-    .replaceAll("\\r\\n", "\n")
-    .replaceAll("\\n", "\n")
-    .replaceAll("\\r", "\n")
-    .replace(/\r\n?/g, "\n");
+  return String(value ?? "").replace(/\r\n?/g, "\n");
+}
+
+function columnNumber(letters: string) {
+  return letters.split("").reduce((total, letter) => total * 26 + letter.charCodeAt(0) - 64, 0);
 }
 
 function extractText(r: Roteiro) {
   const cells = r?.celulas ?? {};
-  const keys = Object.keys(cells);
-  if (!keys.length) return "";
-  const sorted = keys.sort((a, b) => {
-    const ma = a.match(/^[A-Z]+(\d+)$/);
-    const mb = b.match(/^[A-Z]+(\d+)$/);
-    return Number(ma?.[1] ?? 999999) - Number(mb?.[1] ?? 999999);
+  const entries = Object.entries(cells).flatMap(([key, cell]) => {
+    const match = key.match(/^([A-Z]+)(\\d+)$/);
+    if (!match) return [];
+    const value = typeof cell === "string" ? cell : (cell?.valor ?? "");
+    return [{ row: Number(match[2]), column: columnNumber(match[1]), value: String(value) }];
   });
-  return sorted
-    .map((key) => {
-      const cell: any = (cells as any)[key];
-      return typeof cell === "string" ? cell : (cell?.valor ?? "");
-    })
-    .join("\n");
+  if (!entries.length) return "";
+  const minRow = Math.min(...entries.map((entry) => entry.row));
+  const maxRow = Math.max(...entries.map((entry) => entry.row));
+  const minColumn = Math.min(...entries.map((entry) => entry.column));
+  const maxColumn = Math.max(...entries.map((entry) => entry.column));
+  const values = new Map(entries.map((entry) => [`${entry.row}:${entry.column}`, entry.value]));
+  return Array.from({ length: maxRow - minRow + 1 }, (_, rowOffset) =>
+    Array.from({ length: maxColumn - minColumn + 1 }, (_, columnOffset) =>
+      values.get(`${minRow + rowOffset}:${minColumn + columnOffset}`) ?? ""
+    ).join("\\t")
+  ).join("\\n");
 }
 
 export default function RoteiroEditor({
