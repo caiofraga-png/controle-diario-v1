@@ -3,23 +3,9 @@ export interface Tarefa {
   nome: string;
   link: string;
   criacao: string;
-  roteiro: Roteiro;
+  roteiro: string;
   emailsVinculados: string[];
   ativo: boolean;
-}
-
-export interface Roteiro {
-  linhas: number;
-  colunas: number;
-  largurasColunas: number[];
-  celulas: Record<string, Celula>;
-  mesclas: Array<{ inicio: string; fim: string }>;
-  filtro: { linhaInicial: number; linhaFinal: number } | null;
-}
-
-export interface Celula {
-  valor?: string;
-  formatacao?: Record<string, unknown>;
 }
 
 export interface Perfil {
