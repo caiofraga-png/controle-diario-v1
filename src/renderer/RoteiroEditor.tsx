@@ -21,7 +21,7 @@ type Props = {
   canUploadAttachments?: boolean;
 };
 
-function extractText(r: Roteiro) {
+function normalizeMultilineText(value: unknown) {\n  return String(value ?? "")\n    .replaceAll("\\\\r\\\\n", "\\n")\n    .replaceAll("\\\\n", "\\n")\n    .replaceAll("\\\\r", "\\n")\n    .replace(/\\r\\n?/g, "\\n");\n}\n\nfunction extractText(r: Roteiro) {
   const cells = r?.celulas ?? {};
   const keys = Object.keys(cells);
   if (!keys.length) return "";
@@ -48,14 +48,14 @@ export default function RoteiroEditor({
   taskId,
   canUploadAttachments = false
 }: Props) {
-  const [text, setText] = useState(() => extractText(initial));
+  const [text, setText] = useState(() => normalizeMultilineText(extractText(initial)));
 
   function save() {
     onSave({
-      linhas: Math.max(1, text.split("\n").length),
+      linhas: Math.max(1, normalizeMultilineText(text).split("\n").length),
       colunas: 1,
       largurasColunas: [900],
-      celulas: { A1: { valor: text } },
+      celulas: { A1: { valor: normalizeMultilineText(text) } },
       mesclas: [],
       filtro: null
     });
@@ -73,7 +73,7 @@ export default function RoteiroEditor({
           <textarea
             className="roteiro-text-editor"
             value={text}
-            onChange={(event) => setText(event.target.value)}
+            onChange={(event) => setText(normalizeMultilineText(event.target.value))}
             spellCheck={false}
           />
         </div>
