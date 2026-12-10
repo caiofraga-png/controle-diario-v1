@@ -30,7 +30,7 @@ function brDate(value: string) { const [y,m,d] = value.split("-"); return `${d}/
 function dateFromParts(y:number,m:number,d:number) { return `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`; }
 
 
-function normalizeTaskCreationText(value:string){return String(value??"").replaceAll("\\n","\n").replaceAll("\\r","\r");}
+function normalizeTaskCreationText(value:string){return String(value??"").replaceAll("\\r\\n","\n").replaceAll("\\n","\n").replaceAll("\\r","\n").replace(/\r\n?/g,"\n");}
 
 function resolveEmailVariables(value:string){
   const { year, month, day } = brazilTodayParts();
