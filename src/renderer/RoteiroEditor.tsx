@@ -21,7 +21,15 @@ type Props = {
   canUploadAttachments?: boolean;
 };
 
-function normalizeMultilineText(value: unknown) {\n  return String(value ?? "")\n    .replaceAll("\\\\r\\\\n", "\\n")\n    .replaceAll("\\\\n", "\\n")\n    .replaceAll("\\\\r", "\\n")\n    .replace(/\\r\\n?/g, "\\n");\n}\n\nfunction extractText(r: Roteiro) {
+function normalizeMultilineText(value: unknown) {
+  return String(value ?? "")
+    .replaceAll("\\r\\n", "\n")
+    .replaceAll("\\n", "\n")
+    .replaceAll("\\r", "\n")
+    .replace(/\r\n?/g, "\n");
+}
+
+function extractText(r: Roteiro) {
   const cells = r?.celulas ?? {};
   const keys = Object.keys(cells);
   if (!keys.length) return "";
