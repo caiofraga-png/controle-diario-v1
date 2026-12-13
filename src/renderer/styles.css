@@ -2078,9 +2078,8 @@ html[data-theme="midnight-violet"] .config-embedded .config-tabs button.active {
 /* Grade compacta de tarefas do expediente, configurável por colaborador. */
 .task-obligations-grid {
   display: grid;
-  grid-template-columns: repeat(var(--task-grid-columns, 3), minmax(180px, fit-content(32%)));
-  justify-content: start;
-  gap: 10px 8px;
+  grid-template-columns: repeat(var(--task-grid-columns, 3), minmax(0, 1fr));
+  gap: 8px;
   align-items: start;
 }
 .task-obligations-grid > .obligations-title,
@@ -2169,7 +2168,7 @@ html[data-theme="midnight-violet"] .config-embedded .config-tabs button.active {
   gap: 4px;
   padding: 7px 8px 22px;
 }
-.task-card-heading { font-size: 11px; line-height: 1.25; }
+.task-card-heading { font-size: 12px; line-height: 1.3; }
 .task-obligations-grid .task-tools {
   justify-content: flex-start;
   margin-top: 0;
