@@ -2126,3 +2126,29 @@ html[data-theme="midnight-violet"] .config-embedded .config-tabs button.active {
 @media (max-width: 480px) {
   .task-obligations-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Cartões de tarefa: a superfície inteira alterna a conclusão. */
+.task-obligations-grid > .task-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+  min-height: 104px;
+  padding: 12px 12px 28px;
+  border: 1px solid #cfe1d8;
+  border-radius: 7px;
+  background: #fff;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.task-obligations-grid > .task-card:hover { border-color: #82b99d; box-shadow: 0 2px 8px rgba(25,105,68,.08); }
+.task-obligations-grid > .task-card:focus-visible { outline: 2px solid #24875a; outline-offset: 2px; }
+.task-obligations-grid > .task-card.is-complete { background: #e5f5eb; border-color: #8bc6a3; }
+.task-card-heading { display:flex; align-items:flex-start; gap:8px; min-width:0; font-weight:650; }
+.task-card-heading > span, .task-card-heading > button { min-width:0; overflow-wrap:anywhere; text-align:left; }
+.task-obligations-grid .task-tools { display:flex; flex:0 0 auto; justify-content:flex-end; margin-top:auto; }
+.task-obligations-grid .task-card-check { position:absolute; right:11px; bottom:7px; color:#16834b; font-size:19px; font-weight:800; line-height:1; }
+.task-obligations-grid .task-card.is-complete .task-tools { padding-right:23px; }
+.task-obligations-grid .task-card .email-row { cursor:default; }
