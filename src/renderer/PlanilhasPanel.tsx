@@ -52,8 +52,8 @@ export default function PlanilhasPanel({perfilId,perfis,canManage}:{perfilId:str
  async function saveGroup(){
   if(!groupName.trim()){setError("INFORME O NOME DO GRUPO.");return;}
   const item:Group={id:editingGroup??makeId(),nome:groupName.trim(),icone:groupIcon.trim()||"📁",ordem:editingGroup?(catalog.grupos.find(x=>x.id===editingGroup)?.ordem??0):catalog.grupos.length};
-  await persist({...catalog,grupos:editingGroup?catalog.grupos.map(x=>x.id===editingGroup?item:x):[...catalog.grupos,item]});
-  setGroupName("");setGroupIcon("📁");setEditingGroup(null);
+  const saved=await persist({...catalog,grupos:editingGroup?catalog.grupos.map(x=>x.id===editingGroup?item:x):[...catalog.grupos,item]});
+  if(saved){setGroupName("");setGroupIcon("📁");setEditingGroup(null);}
  }
  async function deleteGroup(id:string){
   if(catalog.planilhas.some(s=>s.grupoId===id)){setError("MOVA ou exclua as planilhas deste grupo antes de removê-lo.");return;}
