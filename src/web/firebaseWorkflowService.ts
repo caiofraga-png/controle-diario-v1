@@ -74,9 +74,6 @@ export class FirebaseWorkflowService {
         ordemTarefas: JSON.parse(JSON.stringify(loaded.configuracao.layout.ordemTarefas)),
       },
     };
-    if (!state.tarefas.length && !state.emailsGlobais.length) {
-      throw new Error("ESTE PERFIL NÃO POSSUI OBRIGAÇÕES.\nAdicione tarefas ou utilize outro perfil.");
-    }
     await this.workspace.saveCurrentState(state);
     return state;
   }
@@ -108,7 +105,6 @@ export class FirebaseWorkflowService {
     };
     const next = buildState(snapshotLoaded, loaded.estado.data, profileId, allowedProfiles);
     next.catalogSnapshot = JSON.parse(JSON.stringify(frozen));
-    if (!next.tarefas.length && !next.emailsGlobais.length) throw new Error("ESTE PERFIL NÃO POSSUI OBRIGAÇÕES.");
     const doneTasks = new Map(loaded.estado.tarefas.map(task => [task.id, task.concluida]));
     const doneEmails = new Map<string, boolean>();
     for (const email of loaded.estado.emailsGlobais) doneEmails.set(email.id, email.concluido);
