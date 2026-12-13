@@ -2157,3 +2157,39 @@ html[data-theme="midnight-violet"] .config-embedded .config-tabs button.active {
 .task-obligations-grid .task-card-check { position:absolute; right:11px; bottom:7px; color:#16834b; font-size:19px; font-weight:800; line-height:1; }
 .task-obligations-grid .task-card.is-complete .task-tools { padding-right:23px; }
 .task-obligations-grid .task-card .email-row { cursor:default; }
+
+
+/* Cartões enxutos: conteúdo agrupado no topo e alinhado à esquerda. */
+.task-obligations-grid { align-items: start; row-gap: 7px; column-gap: 8px; }
+.task-obligations-grid > .task-card {
+  min-height: 0;
+  height: auto;
+  align-self: start;
+  gap: 4px;
+  padding: 7px 8px 22px;
+}
+.task-card-heading { font-size: 11px; line-height: 1.25; }
+.task-obligations-grid .task-tools {
+  justify-content: flex-start;
+  margin-top: 0;
+  padding: 0;
+  gap: 4px;
+}
+.task-obligations-grid .task-tools button {
+  padding: 3px 6px;
+  font-size: 9px;
+  line-height: 1.2;
+}
+.task-obligations-grid .task-card.is-complete .task-tools { padding-right: 0; }
+.task-obligations-grid .task-card .email-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 1px 0 0;
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.25;
+}
+.task-obligations-grid .task-card .email-row input { flex: 0 0 auto; margin: 1px 0 0; }
+.task-obligations-grid .task-card .email-name { text-align: left; overflow-wrap: anywhere; }
+.task-obligations-grid .task-card-check { right: 8px; bottom: 5px; font-size: 16px; }
