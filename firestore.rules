@@ -491,6 +491,13 @@ service cloud.firestore {
       allow write: if activeManager();
     }
 
+    // Catálogo de atalhos para planilhas, organizado por grupos e perfis.
+    // Colaboradores aprovados podem consultar; somente administradores e supervisores gerenciam.
+    match /sharedSpreadsheets/{document=**} {
+      allow read: if approvedUser();
+      allow write: if activeManager();
+    }
+
     // Legacy catalog remains manager-only. Scoped publishers may edit
     // every campaign in the shared catalog while their permission is active.
     match /sharedPromotions/current {
