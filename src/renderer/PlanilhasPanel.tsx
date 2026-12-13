@@ -34,10 +34,10 @@ export default function PlanilhasPanel({perfilId,perfis,canManage}:{perfilId:str
   finally{setLoading(false);}
  }
  useEffect(()=>{void load();},[]);
- async function persist(next:Catalog){
+ async function persist(next:Catalog):Promise<boolean>{
   setSaving(true);setError("");setMessage("");
-  try{const {db,auth}=requireFirebase();if(!auth.currentUser)throw new Error("SESSÃO NÃO AUTENTICADA.");await setDoc(doc(db,"sharedSpreadsheets","current"),{...next,updatedAt:serverTimestamp(),updatedByUid:auth.currentUser.uid});setCatalog(next);setMessage("CATÁLOGO DE PLANILHAS SALVO.");}
-  catch(e){setError(e instanceof Error?e.message:"NÃO FOI POSSÍVEL SALVAR O CATÁLOGO.");}
+  try{const {db,auth}=requireFirebase();if(!auth.currentUser)throw new Error("SESSÃO NÃO AUTENTICADA.");await setDoc(doc(db,"sharedSpreadsheets","current"),{...next,updatedAt:serverTimestamp(),updatedByUid:auth.currentUser.uid});setCatalog(next);setMessage("CATÁLOGO DE PLANILHAS SALVO.");return true;}
+  catch(e){setError(e instanceof Error?e.message:"NÃO FOI POSSÍVEL SALVAR O CATÁLOGO.");return false;}
   finally{setSaving(false);}
  }
  function resetSheet(){setSheetId(null);setSheetName("");setSheetUrl("");setSheetIcon("📊");setSheetGroup(catalog.grupos[0]?.id??"");setSheetProfiles([]);setShowEditor(true);}
@@ -46,7 +46,7 @@ export default function PlanilhasPanel({perfilId,perfis,canManage}:{perfilId:str
   if(!sheetName.trim()||!validUrl(sheetUrl)||!sheetGroup||sheetProfiles.length===0){setError("INFORME NOME, URL HTTP(S), GRUPO E PELO MENOS UM PERFIL.");return;}
   const item:Sheet={id:sheetId??makeId(),nome:sheetName.trim(),url:sheetUrl.trim(),icone:sheetIcon.trim()||"📊",grupoId:sheetGroup,perfis:sheetProfiles,ordem:sheetId?(catalog.planilhas.find(x=>x.id===sheetId)?.ordem??catalog.planilhas.length):catalog.planilhas.length,ativo:true};
   const next={...catalog,planilhas:sheetId?catalog.planilhas.map(x=>x.id===sheetId?item:x):[...catalog.planilhas,item]};
-  await persist(next);if(!error){setShowEditor(false);setSheetId(null);}
+  const saved=await persist(next);if(saved){setShowEditor(false);setSheetId(null);}
  }
  async function deleteSheet(id:string){if(!window.confirm("Excluir este atalho de planilha?"))return;await persist({...catalog,planilhas:catalog.planilhas.filter(x=>x.id!==id)});}
  async function saveGroup(){
