@@ -2194,3 +2194,36 @@ html[data-theme="midnight-violet"] .config-embedded .config-tabs button.active {
 .task-obligations-grid .task-card .email-row input { flex: 0 0 auto; margin: 1px 0 0; }
 .task-obligations-grid .task-card .email-name { text-align: left; overflow-wrap: anywhere; }
 .task-obligations-grid .task-card-check { right: 8px; bottom: 5px; font-size: 16px; }
+
+
+/* Central de planilhas por grupos e perfis. */
+.spreadsheets-workspace { display:flex; flex-direction:column; gap:16px; }
+.spreadsheet-group { background:#fff; border:1px solid #e1ebe5; border-radius:8px; padding:10px 12px 12px; }
+.spreadsheet-group > h3 { display:flex; align-items:center; gap:8px; margin:0 0 9px; padding-bottom:6px; border-bottom:1px solid #83c99c; color:#1c4e36; font-size:15px; }
+.spreadsheet-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+.spreadsheet-card { min-width:0; border:1px solid #cfe3d8; background:#f8fbf9; border-radius:3px; }
+.spreadsheet-card > a { display:flex; align-items:center; gap:7px; min-height:34px; padding:6px 8px; color:#244b38; text-decoration:none; }
+.spreadsheet-card > a:hover { background:#eaf5ee; }
+.spreadsheet-card > a strong { flex:1; min-width:0; font-size:11px; font-weight:600; overflow-wrap:anywhere; }
+.spreadsheet-card-icon { font-size:12px; }
+.spreadsheet-card-arrow { color:#16834b; font-size:17px; font-weight:700; }
+.spreadsheet-card-admin { display:flex; gap:5px; padding:0 7px 6px; }
+.spreadsheet-card-admin button,.spreadsheet-admin-row button { border:1px solid #cfe3d8; background:#fff; color:#315c43; border-radius:4px; padding:3px 6px; font-size:9px; cursor:pointer; }
+.spreadsheet-admin { margin-top:8px; }
+.spreadsheet-admin-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.spreadsheet-admin-head h3 { margin:0; }
+.spreadsheet-admin-head p { margin:4px 0 0; color:#687a70; font-size:12px; }
+.spreadsheet-group-form,.spreadsheet-admin-row { display:flex; align-items:center; gap:7px; flex-wrap:wrap; padding:8px 0; border-top:1px solid #e5eee8; }
+.spreadsheet-group-form h4 { flex:1 0 100%; margin:0; }
+.spreadsheet-group-form input { min-width:0; padding:7px; border:1px solid #cbd8d0; border-radius:4px; }
+.spreadsheet-group-form input[aria-label="Ícone do grupo"] { width:52px; }
+.spreadsheet-group-form input[aria-label="Nome do grupo"] { flex:1; }
+.spreadsheet-admin-row span { flex:1; font-size:12px; font-weight:600; }
+.spreadsheet-editor { max-width:560px; max-height:85vh; overflow:auto; }
+.spreadsheet-editor > label { display:flex; flex-direction:column; gap:5px; margin:10px 0; font-size:11px; font-weight:700; }
+.spreadsheet-editor input,.spreadsheet-editor select { width:100%; padding:8px; border:1px solid #cbd8d0; border-radius:5px; }
+.spreadsheet-profile-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; max-height:180px; overflow:auto; }
+.spreadsheet-profile-list label { display:flex; align-items:center; gap:6px; font-size:12px; }
+.spreadsheet-profile-list input { width:auto; }
+@media(max-width:760px){.spreadsheet-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:480px){.spreadsheet-grid{grid-template-columns:1fr;}.spreadsheet-admin-head{align-items:flex-start;flex-direction:column;}}
