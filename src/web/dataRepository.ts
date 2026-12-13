@@ -3,6 +3,7 @@ import type { EstadoAtual, RegistroHistorico } from "../shared/types/state";
 
 export interface LayoutConfig {
   schemaVersion: 1;
+  tarefasColunas?: 2 | 3;
   blocos: string[];
   ordemPerfis: string[];
   ordemTarefas: Record<string, string[]>;
@@ -546,6 +547,7 @@ export function normalizeConfiguration(config: Configuracao): Configuracao {
   const reconciled = JSON.parse(JSON.stringify(roteiro.config)) as Configuracao;
   const profileIds = new Set(reconciled.perfis.perfis.map(profile => profile.id));
   const taskIds = new Set(reconciled.tarefas.tarefas.map(task => task.id));
+  reconciled.layout.tarefasColunas = reconciled.layout.tarefasColunas === 2 ? 2 : 3;
   reconciled.layout.abas = Array.from(new Set([...(reconciled.layout.abas ?? []), "tarefas", "manutencoes", "promocoes", "meta", "inadimplencia", "supervisao", "configuracao"]));
   reconciled.layout.atalhosCabecalho = { email: true, chat: true, keep: true, wiki: true, calendario: true, flit: true, youk: true, ...(reconciled.layout.atalhosCabecalho ?? {}) };
   reconciled.layout.atalhosPersonalizados = (reconciled.layout.atalhosPersonalizados ?? []).filter((item: any) => item && typeof item.id === "string" && typeof item.nome === "string" && typeof item.url === "string" && (item.url.startsWith("https://") || item.url.startsWith("http://"))).map((item: any) => ({ id: item.id, nome: item.nome.trim().slice(0, 32), url: item.url.trim(), ativo: item.ativo !== false })).filter((item: any) => item.nome && item.nome.length > 0);
@@ -606,6 +608,7 @@ export function defaultConfiguration(): Configuracao {
     email,
     layout: {
       schemaVersion: 1,
+      tarefasColunas: 3,
       blocos: ["data","perfil","tarefas","emails","observacao","progresso"],
       ordemPerfis: ["P001","P002"],
       ordemTarefas: {
