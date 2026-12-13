@@ -2073,3 +2073,56 @@ html[data-theme="midnight-violet"] .config-embedded .config-tabs button.active {
   outline: 2px solid var(--cd-green-primary);
   outline-offset: 1px;
 }
+
+
+/* Grade compacta de tarefas do expediente, configurável por colaborador. */
+.task-obligations-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--task-grid-columns, 3), minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+.task-obligations-grid > .obligations-title,
+.task-obligations-grid > .empty-obligations,
+.task-obligations-grid > .global-email {
+  grid-column: 1 / -1;
+}
+.task-obligations-grid > .task-row {
+  min-width: 0;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid #d7e6df;
+  border-radius: 7px;
+  background: var(--card-background, #fff);
+}
+.task-obligations-grid .check-row {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.task-obligations-grid .check-row > span:not(.task-tools) {
+  flex: 1 1 calc(100% - 30px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.task-obligations-grid .task-tools {
+  display: flex;
+  flex: 1 1 100%;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 4px;
+}
+.task-obligations-grid .email-row {
+  padding: 5px 0 0 22px;
+}
+.task-obligations-grid > .global-email {
+  padding: 8px 10px;
+  border: 1px solid #d7e6df;
+  border-radius: 7px;
+}
+@media (max-width: 760px) {
+  .task-obligations-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .task-obligations-grid { grid-template-columns: 1fr; }
+}
