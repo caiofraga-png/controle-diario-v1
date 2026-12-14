@@ -2227,3 +2227,63 @@ html[data-theme="midnight-violet"] .config-embedded .config-tabs button.active {
 .spreadsheet-profile-list input { width:auto; }
 @media(max-width:760px){.spreadsheet-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:480px){.spreadsheet-grid{grid-template-columns:1fr;}.spreadsheet-admin-head{align-items:flex-start;flex-direction:column;}}
+
+
+/* Cartões de planilhas: integração com os temas escuros */
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .spreadsheet-group {
+  background:var(--surface,#1b2921);
+  border-color:var(--verde-borda,#344b3b);
+  color:var(--texto,#e5eee8);
+}
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .spreadsheet-group > h3 {
+  color:var(--cd-green-text,#d8eee1);
+  border-bottom-color:var(--cd-green-border,#426a52);
+}
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .spreadsheet-card {
+  background:rgba(255,255,255,.035);
+  border-color:var(--cd-green-border,#426a52);
+}
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .spreadsheet-card > a,
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .spreadsheet-card-link-pending {
+  color:var(--texto,#e5eee8);
+}
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .spreadsheet-card > a:hover {
+  background:var(--cd-green-soft,#203d2e);
+}
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .spreadsheet-card-arrow {
+  color:var(--verde,#4da978);
+}
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .spreadsheet-admin {
+  background:var(--surface,#1b2921);
+  color:var(--texto,#e5eee8);
+  border-color:var(--verde-borda,#344b3b);
+}
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .spreadsheet-admin-head p,
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .spreadsheet-admin-row small {
+  color:var(--texto-suave,#a9bdb0);
+}
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .spreadsheet-group-form,
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .spreadsheet-admin-row {
+  border-top-color:var(--verde-borda,#344b3b);
+}
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .spreadsheet-admin-row button {
+  background:var(--cd-green-soft,#203d2e);
+  color:var(--cd-green-text,#d8eee1);
+  border-color:var(--cd-green-border,#426a52);
+}
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .spreadsheet-admin-row button:hover {
+  background:var(--cd-green-primary,#278455);
+  color:#fff;
+}
+html[data-theme="midnight-blue"] .spreadsheet-group,
+html[data-theme="midnight-blue"] .spreadsheet-admin { background:#1a2a3a; border-color:#456a80; }
+html[data-theme="midnight-blue"] .spreadsheet-group > h3 { color:#d8edf7; border-bottom-color:#456a80; }
+html[data-theme="midnight-blue"] .spreadsheet-card { background:#172638; border-color:#456a80; }
+html[data-theme="midnight-blue"] .spreadsheet-card > a:hover { background:#203b4c; }
+html[data-theme="midnight-blue"] .spreadsheet-admin-row button { background:#203b4c; color:#d8edf7; border-color:#456a80; }
+html[data-theme="midnight-violet"] .spreadsheet-group,
+html[data-theme="midnight-violet"] .spreadsheet-admin { background:#292438; border-color:#665783; }
+html[data-theme="midnight-violet"] .spreadsheet-group > h3 { color:#e9e0fa; border-bottom-color:#665783; }
+html[data-theme="midnight-violet"] .spreadsheet-card { background:#241f32; border-color:#665783; }
+html[data-theme="midnight-violet"] .spreadsheet-card > a:hover { background:#342c49; }
+html[data-theme="midnight-violet"] .spreadsheet-admin-row button { background:#342c49; color:#e9e0fa; border-color:#665783; }
