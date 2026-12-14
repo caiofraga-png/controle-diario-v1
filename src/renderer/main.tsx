@@ -349,12 +349,12 @@ function App() {
         <div className="sidebar-section-label">EXPEDIENTE</div>
         {showMenu("supervisao")&&<button className={`sidebar-item ${tab==="supervisao"?"active":""}`} onClick={()=>setTab("supervisao")}><span className="sidebar-icon">◉</span><span>Visão Geral</span></button>}
         {showMenu("tarefas")&&<button className={`sidebar-item ${tab==="tarefas"?"active":""}`} onClick={()=>setTab("tarefas")}><span className="sidebar-icon">✓</span><span>Expediente</span></button>}
+        {showMenu("planilhas")&&<button className={`sidebar-item ${tab==="planilhas"?"active":""}`} onClick={()=>setTab("planilhas")}><span className="sidebar-icon">▦</span><span>Planilhas</span></button>}
         {showMenu("atendimentos")&&<button className={`sidebar-item ${tab==="atendimentos"?"active":""}`} onClick={()=>setTab("atendimentos")}><span className="sidebar-icon">▤</span><span>Atendimentos</span></button>}
+        <div className="sidebar-section-label">ACESSO RÁPIDO</div>
         {showMenu("inadimplencia")&&<button className={`sidebar-item ${tab==="inadimplencia"?"active":""}`} onClick={()=>setTab("inadimplencia")}><span className="sidebar-icon">⚠</span><span>Inadimplência</span></button>}
         {showMenu("manutencoes")&&<button className={`sidebar-item ${tab==="manutencoes"?"active":""}`} onClick={()=>setTab("manutencoes")}><span className="sidebar-icon">⚒</span><span>Área Falha</span></button>}
         {showMenu("promocoes")&&<button className={`sidebar-item ${tab==="promocoes"?"active":""}`} onClick={()=>setTab("promocoes")}><span className="sidebar-icon">％</span><span>Promoções</span></button>}
-        <div className="sidebar-section-label">ACESSO RÁPIDO</div>
-        {showMenu("planilhas")&&<button className={`sidebar-item ${tab==="planilhas"?"active":""}`} onClick={()=>setTab("planilhas")}><span className="sidebar-icon">▦</span><span>Planilhas</span></button>}
         <div className="sidebar-section-label">GERENCIAMENTO</div>
         {showMenu("configuracao")&&<button className={`sidebar-item ${tab==="configuracao"?"active":""}`} onClick={()=>setTab("configuracao")}><span className="sidebar-icon">⚙</span><span>Configuração</span></button>}
       </>}
