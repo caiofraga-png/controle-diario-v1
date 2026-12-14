@@ -70,6 +70,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { error: Error
 
 function App() {
   const [overviewNoticeAccess, setOverviewNoticeAccess] = useState<OverviewNoticeId[]>([]);
+  const [expandedSidebarSection, setExpandedSidebarSection] = useState<"expediente"|"acesso"|"gerenciamento"|null>("expediente");
   const [tab, setTab] = useState<"tarefas" | "planilhas" | "atendimentos" | "promocoes" | "inadimplencia" | "manutencoes" | "configuracao" | "sistema" | "administracao" | "supervisao" | "sobre">("tarefas");
   const [firebaseAccess, setFirebaseAccess] = useState<any>({ status: "checking" });
   const isManager = firebaseAccess?.user?.role === "admin" || firebaseAccess?.user?.isSupervisor === true;
@@ -346,17 +347,23 @@ function App() {
       <a className="sidebar-brand sidebar-home-link" href="./" aria-label="CONTROLE DIÁRIO — voltar à página inicial"><span className="sidebar-monogram">CD</span><div><strong>CONTROLE</strong><span>DIÁRIO</span></div></a>
       <div className="sidebar-company-top"><img src="./leste-logo.svg" alt="Leste Telecom" /></div>
       {firebaseAccess?.status === "approved" && <>
-        <div className="sidebar-section-label">EXPEDIENTE</div>
-        {showMenu("supervisao")&&<button className={`sidebar-item ${tab==="supervisao"?"active":""}`} onClick={()=>setTab("supervisao")}><span className="sidebar-icon">◉</span><span>Visão Geral</span></button>}
-        {showMenu("tarefas")&&<button className={`sidebar-item ${tab==="tarefas"?"active":""}`} onClick={()=>setTab("tarefas")}><span className="sidebar-icon">✓</span><span>Expediente</span></button>}
-        {showMenu("planilhas")&&<button className={`sidebar-item ${tab==="planilhas"?"active":""}`} onClick={()=>setTab("planilhas")}><span className="sidebar-icon">▦</span><span>Planilhas</span></button>}
-        {showMenu("atendimentos")&&<button className={`sidebar-item ${tab==="atendimentos"?"active":""}`} onClick={()=>setTab("atendimentos")}><span className="sidebar-icon">▤</span><span>Atendimentos</span></button>}
-        <div className="sidebar-section-label">ACESSO RÁPIDO</div>
-        {showMenu("inadimplencia")&&<button className={`sidebar-item ${tab==="inadimplencia"?"active":""}`} onClick={()=>setTab("inadimplencia")}><span className="sidebar-icon">⚠</span><span>Inadimplência</span></button>}
-        {showMenu("manutencoes")&&<button className={`sidebar-item ${tab==="manutencoes"?"active":""}`} onClick={()=>setTab("manutencoes")}><span className="sidebar-icon">⚒</span><span>Área Falha</span></button>}
-        {showMenu("promocoes")&&<button className={`sidebar-item ${tab==="promocoes"?"active":""}`} onClick={()=>setTab("promocoes")}><span className="sidebar-icon">％</span><span>Promoções</span></button>}
-        <div className="sidebar-section-label">GERENCIAMENTO</div>
-        {showMenu("configuracao")&&<button className={`sidebar-item ${tab==="configuracao"?"active":""}`} onClick={()=>setTab("configuracao")}><span className="sidebar-icon">⚙</span><span>Configuração</span></button>}
+        <button className="sidebar-section-toggle" aria-expanded={expandedSidebarSection==="expediente"} onClick={()=>setExpandedSidebarSection(current=>current==="expediente"?null:"expediente")}><span>EXPEDIENTE</span><span className="sidebar-section-toggle-icon">{expandedSidebarSection==="expediente"?"−":"+"}</span></button>
+        {expandedSidebarSection==="expediente"&&<>
+          {showMenu("supervisao")&&<button className={`sidebar-item ${tab==="supervisao"?"active":""}`} onClick={()=>setTab("supervisao")}><span className="sidebar-icon">◉</span><span>Visão Geral</span></button>}
+          {showMenu("tarefas")&&<button className={`sidebar-item ${tab==="tarefas"?"active":""}`} onClick={()=>setTab("tarefas")}><span className="sidebar-icon">✓</span><span>Expediente</span></button>}
+          {showMenu("planilhas")&&<button className={`sidebar-item ${tab==="planilhas"?"active":""}`} onClick={()=>setTab("planilhas")}><span className="sidebar-icon">▦</span><span>Planilhas</span></button>}
+          {showMenu("atendimentos")&&<button className={`sidebar-item ${tab==="atendimentos"?"active":""}`} onClick={()=>setTab("atendimentos")}><span className="sidebar-icon">▤</span><span>Atendimentos</span></button>}
+        </>}
+        <button className="sidebar-section-toggle" aria-expanded={expandedSidebarSection==="acesso"} onClick={()=>setExpandedSidebarSection(current=>current==="acesso"?null:"acesso")}><span>ACESSO RÁPIDO</span><span className="sidebar-section-toggle-icon">{expandedSidebarSection==="acesso"?"−":"+"}</span></button>
+        {expandedSidebarSection==="acesso"&&<>
+          {showMenu("inadimplencia")&&<button className={`sidebar-item ${tab==="inadimplencia"?"active":""}`} onClick={()=>setTab("inadimplencia")}><span className="sidebar-icon">⚠</span><span>Inadimplência</span></button>}
+          {showMenu("manutencoes")&&<button className={`sidebar-item ${tab==="manutencoes"?"active":""}`} onClick={()=>setTab("manutencoes")}><span className="sidebar-icon">⚒</span><span>Área Falha</span></button>}
+          {showMenu("promocoes")&&<button className={`sidebar-item ${tab==="promocoes"?"active":""}`} onClick={()=>setTab("promocoes")}><span className="sidebar-icon">％</span><span>Promoções</span></button>}
+        </>}
+        <button className="sidebar-section-toggle" aria-expanded={expandedSidebarSection==="gerenciamento"} onClick={()=>setExpandedSidebarSection(current=>current==="gerenciamento"?null:"gerenciamento")}><span>GERENCIAMENTO</span><span className="sidebar-section-toggle-icon">{expandedSidebarSection==="gerenciamento"?"−":"+"}</span></button>
+        {expandedSidebarSection==="gerenciamento"&&<>
+          {showMenu("configuracao")&&<button className={`sidebar-item ${tab==="configuracao"?"active":""}`} onClick={()=>setTab("configuracao")}><span className="sidebar-icon">⚙</span><span>Configuração</span></button>}
+        </>}
       </>}
       <button className={`sidebar-item ${tab==="sobre"?"active":""}`} onClick={()=>setTab("sobre")}><span className="sidebar-icon">ⓘ</span><span>Sobre o site</span></button>
       <button className={`sidebar-item ${tab==="sistema"?"active":""}`} onClick={()=>setTab("sistema")}><span className="sidebar-icon">◈</span><span>Sistema</span></button>
