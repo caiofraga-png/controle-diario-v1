@@ -2338,3 +2338,21 @@ html[data-theme="midnight-violet"] .task-card-heading > span,
 html[data-theme="midnight-violet"] .task-obligations-grid .email-row,
 html[data-theme="midnight-violet"] .task-obligations-grid .email-name { color:#eeeaf5; }
 html[data-theme="midnight-violet"] .task-obligations-grid .task-card-check { color:#a995d6; }
+
+
+/* Corrige a altura da estrutura e mantém a marca/conexão dentro da lateral */
+html, body, #root { min-height:100%; }
+body { min-height:100vh; min-height:100dvh; }
+.app-shell { min-height:100vh; min-height:100dvh; }
+.app-sidebar {
+  box-sizing:border-box;
+  height:100vh;
+  height:100dvh;
+  min-height:100vh;
+  min-height:100dvh;
+  flex-shrink:0;
+  overflow-y:auto;
+}
+.app-main { min-height:100vh; min-height:100dvh; }
+.sidebar-company-footer { flex-shrink:0; margin-top:auto; }
+.sidebar-footer { flex-shrink:0; }
