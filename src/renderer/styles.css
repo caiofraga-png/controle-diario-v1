@@ -2356,3 +2356,56 @@ body { min-height:100vh; min-height:100dvh; }
 .app-main { min-height:100vh; min-height:100dvh; }
 .sidebar-company-footer { flex-shrink:0; margin-top:auto; }
 .sidebar-footer { flex-shrink:0; }
+
+
+/* Seções recolhíveis do menu lateral */
+.sidebar-section-toggle {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+  min-height:34px;
+  margin:12px 0 4px;
+  padding:0 10px;
+  border:0;
+  border-radius:7px;
+  background:transparent;
+  color:#9dbdad;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.3px;
+  text-align:left;
+  cursor:pointer;
+  transition:background .15s ease,color .15s ease;
+}
+.sidebar-section-toggle:hover {
+  background:rgba(255,255,255,.07);
+  color:#e5f2eb;
+}
+.sidebar-section-toggle-icon {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:20px;
+  height:20px;
+  border:1px solid rgba(169,216,191,.3);
+  border-radius:5px;
+  color:#c5ddd0;
+  font-size:15px;
+  line-height:1;
+  letter-spacing:0;
+}
+.sidebar-section-toggle[aria-expanded="true"] .sidebar-section-toggle-icon {
+  background:rgba(131,211,166,.12);
+  border-color:rgba(131,211,166,.45);
+  color:#a9d8bf;
+}
+@media (max-width:620px) {
+  .sidebar-section-toggle {
+    width:auto;
+    min-height:34px;
+    margin:2px 0;
+    padding:0 8px;
+    font-size:9px;
+  }
+}
