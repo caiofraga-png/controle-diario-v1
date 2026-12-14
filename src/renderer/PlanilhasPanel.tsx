@@ -10,7 +10,7 @@ const EMPTY:Catalog={schemaVersion:1,grupos:[],planilhas:[]};
 const makeId=()=>globalThis.crypto?.randomUUID?.()??`item-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
 const validUrl=(value:string)=>{try{const u=new URL(value);return u.protocol==="https:"||u.protocol==="http:";}catch{return false;}};
 
-export default function PlanilhasPanel({perfilId,perfis,canManage}:{perfilId:string;perfis:any[];canManage:boolean}){
+export default function PlanilhasPanel({perfilId,perfis,canManage,mode="access"}:{perfilId:string;perfis:any[];canManage:boolean;mode?:"access"|"manage"}){
  const [catalog,setCatalog]=useState<Catalog>(EMPTY);
  const [loading,setLoading]=useState(true);
  const [saving,setSaving]=useState(false);
@@ -63,11 +63,11 @@ export default function PlanilhasPanel({perfilId,perfis,canManage}:{perfilId:str
  const visibleSheets=useMemo(()=>catalog.planilhas.filter(s=>s.ativo&& (perfilId==="GERAL"?s.perfis.length>0:s.perfis.includes(perfilId))),[catalog,perfilId]);
  const groups=catalog.grupos.slice().sort((a,b)=>a.ordem-b.ordem);
  return <section className="spreadsheets-workspace">
-  <div className="workspace-intro"><h2>Planilhas</h2><p>Acesso rápido às planilhas disponíveis para o perfil selecionado.</p></div>
+  {mode==="access"&&<div className="workspace-intro"><h2>Planilhas</h2><p>Acesso rápido às planilhas disponíveis para o perfil selecionado.</p></div>}
   {loading?<p>CARREGANDO PLANILHAS…</p>:error&&<p className="system-message">{error}</p>}
-  {!loading&&(!perfilId||perfilId==="")?<p>Selecione um perfil no Expediente para visualizar os atalhos correspondentes.</p>:null}
-  {!loading&&perfilId&&groups.map(g=>{const items=visibleSheets.filter(s=>s.grupoId===g.id).sort((a,b)=>a.ordem-b.ordem);if(!items.length)return null;return <section className="spreadsheet-group" key={g.id}><h3><span>{g.icone||"📁"}</span>{g.nome}</h3><div className="spreadsheet-grid">{items.map(s=><div className="spreadsheet-card" key={s.id}><a href={s.url} target="_blank" rel="noopener noreferrer"><span className="spreadsheet-card-icon">{s.icone||"📊"}</span><strong>{s.nome}</strong><span className="spreadsheet-card-arrow">›</span></a>{canManage&&<div className="spreadsheet-card-admin"><button onClick={()=>editSheet(s)}>EDITAR</button><button onClick={()=>void deleteSheet(s.id)}>EXCLUIR</button></div>}</div>)}</div></section>;})}
-  {!loading&&perfilId&&visibleSheets.length===0&&<p className="empty-obligations">Não há planilhas vinculadas a este perfil.</p>}
+  {mode==="access"&&!loading&&(!perfilId||perfilId==="")?<p>Selecione um perfil no Expediente para visualizar os atalhos correspondentes.</p>:null}
+  {mode==="access"&&!loading&&perfilId&&groups.map(g=>{const items=visibleSheets.filter(s=>s.grupoId===g.id).sort((a,b)=>a.ordem-b.ordem);if(!items.length)return null;return <section className="spreadsheet-group" key={g.id}><h3><span>{g.icone||"📁"}</span>{g.nome}</h3><div className="spreadsheet-grid">{items.map(s=><div className="spreadsheet-card" key={s.id}><a href={s.url} target="_blank" rel="noopener noreferrer"><span className="spreadsheet-card-icon">{s.icone||"📊"}</span><strong>{s.nome}</strong><span className="spreadsheet-card-arrow">›</span></a>{canManage&&<div className="spreadsheet-card-admin"><button onClick={()=>editSheet(s)}>EDITAR</button><button onClick={()=>void deleteSheet(s.id)}>EXCLUIR</button></div>}</div>)}</div></section>;})}
+  {mode==="access"&&!loading&&perfilId&&visibleSheets.length===0&&<p className="empty-obligations">Não há planilhas vinculadas a este perfil.</p>}
   {canManage&&<section className="spreadsheet-admin card"><div className="spreadsheet-admin-head"><div><h3>GERENCIAR PLANILHAS</h3><p>Administradores e Supervisores podem organizar grupos, links e perfis autorizados.</p></div><button className="primary" onClick={resetSheet}>NOVA PLANILHA</button></div>
    <div className="spreadsheet-group-form"><h4>{editingGroup?"EDITAR GRUPO":"NOVO GRUPO"}</h4><input aria-label="Ícone do grupo" value={groupIcon} onChange={e=>setGroupIcon(e.target.value)} maxLength={4}/><input aria-label="Nome do grupo" placeholder="Nome do grupo" value={groupName} onChange={e=>setGroupName(e.target.value)}/><button onClick={()=>void saveGroup()} disabled={saving}>SALVAR GRUPO</button>{editingGroup&&<button onClick={()=>{setEditingGroup(null);setGroupName("");setGroupIcon("📁")}}>CANCELAR</button>}</div>
    {groups.map(g=><div className="spreadsheet-admin-row" key={g.id}><span>{g.icone} {g.nome}</span><button onClick={()=>{setEditingGroup(g.id);setGroupName(g.nome);setGroupIcon(g.icone)}}>EDITAR GRUPO</button><button onClick={()=>void deleteGroup(g.id)}>EXCLUIR GRUPO</button></div>)}
