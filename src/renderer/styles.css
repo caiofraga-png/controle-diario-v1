@@ -2287,3 +2287,54 @@ html[data-theme="midnight-violet"] .spreadsheet-group > h3 { color:#e9e0fa; bord
 html[data-theme="midnight-violet"] .spreadsheet-card { background:#241f32; border-color:#665783; }
 html[data-theme="midnight-violet"] .spreadsheet-card > a:hover { background:#342c49; }
 html[data-theme="midnight-violet"] .spreadsheet-admin-row button { background:#342c49; color:#e9e0fa; border-color:#665783; }
+
+
+/* Cartões de tarefas do Expediente nos temas escuros */
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .task-obligations-grid > .task-card,
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .task-obligations-grid > .task-row {
+  background:var(--surface,#1b2921);
+  color:var(--texto,#e5eee8);
+  border-color:var(--verde-borda,#344b3b);
+}
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .task-card-heading,
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .task-card-heading > span,
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .task-obligations-grid .email-row,
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .task-obligations-grid .email-name {
+  color:var(--texto,#e5eee8);
+}
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .task-obligations-grid > .task-card:hover {
+  background:var(--cd-green-soft,#203d2e);
+  border-color:var(--cd-green-border,#426a52);
+  box-shadow:0 3px 10px rgba(0,0,0,.22);
+}
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .task-obligations-grid > .task-card.is-complete {
+  background:var(--cd-green-soft,#203d2e);
+  border-color:var(--cd-green-border,#426a52);
+}
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .task-obligations-grid .task-card-check {
+  color:var(--verde,#4da978);
+}
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .task-obligations-grid > .task-row,
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .task-obligations-grid > .global-email {
+  border-color:var(--verde-borda,#344b3b);
+}
+html[data-theme="midnight-blue"] .task-obligations-grid > .task-card,
+html[data-theme="midnight-blue"] .task-obligations-grid > .task-row,
+html[data-theme="midnight-blue"] .task-obligations-grid > .global-email { background:#1a2a3a; color:#e7edf5; border-color:#456a80; }
+html[data-theme="midnight-blue"] .task-obligations-grid > .task-card:hover,
+html[data-theme="midnight-blue"] .task-obligations-grid > .task-card.is-complete { background:#203b4c; border-color:#5a8aa5; }
+html[data-theme="midnight-blue"] .task-card-heading,
+html[data-theme="midnight-blue"] .task-card-heading > span,
+html[data-theme="midnight-blue"] .task-obligations-grid .email-row,
+html[data-theme="midnight-blue"] .task-obligations-grid .email-name { color:#e7edf5; }
+html[data-theme="midnight-blue"] .task-obligations-grid .task-card-check { color:#62a9c8; }
+html[data-theme="midnight-violet"] .task-obligations-grid > .task-card,
+html[data-theme="midnight-violet"] .task-obligations-grid > .task-row,
+html[data-theme="midnight-violet"] .task-obligations-grid > .global-email { background:#292438; color:#eeeaf5; border-color:#665783; }
+html[data-theme="midnight-violet"] .task-obligations-grid > .task-card:hover,
+html[data-theme="midnight-violet"] .task-obligations-grid > .task-card.is-complete { background:#342c49; border-color:#8974b5; }
+html[data-theme="midnight-violet"] .task-card-heading,
+html[data-theme="midnight-violet"] .task-card-heading > span,
+html[data-theme="midnight-violet"] .task-obligations-grid .email-row,
+html[data-theme="midnight-violet"] .task-obligations-grid .email-name { color:#eeeaf5; }
+html[data-theme="midnight-violet"] .task-obligations-grid .task-card-check { color:#a995d6; }
