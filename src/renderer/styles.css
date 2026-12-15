@@ -2409,3 +2409,23 @@ body { min-height:100vh; min-height:100dvh; }
     font-size:9px;
   }
 }
+
+
+/* Alternância minimalista entre cartões e lista no Expediente. */
+.task-view-heading { grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.task-view-heading .obligations-title { margin:0; }
+.task-view-switch { display:inline-flex; align-items:center; gap:3px; padding:3px; border:1px solid var(--verde-borda,#d7e6df); border-radius:7px; background:var(--surface,#fff); }
+.task-view-switch button { display:grid; place-items:center; width:30px; height:28px; padding:5px; border:0; border-radius:5px; background:transparent; color:var(--texto-suave,#718078); cursor:pointer; }
+.task-view-switch button.active { background:var(--cd-green-soft,#e5f5eb); color:var(--cd-green-primary,#16834b); }
+.task-view-switch button:focus-visible { outline:2px solid var(--cd-green-primary,#16834b); outline-offset:2px; }
+.task-view-switch svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.task-obligations-grid.task-view-list { display:flex; flex-direction:column; align-items:stretch; gap:0; }
+.task-obligations-grid.task-view-list > .task-row.task-card { display:flex; flex-direction:row; align-items:center; flex-wrap:wrap; min-height:0; height:auto; padding:8px 10px; border:0; border-bottom:1px solid var(--verde-borda,#d7e6df); border-radius:0; background:transparent; box-shadow:none; }
+.task-obligations-grid.task-view-list > .task-row.task-card:first-of-type { border-top:1px solid var(--verde-borda,#d7e6df); }
+.task-obligations-grid.task-view-list .task-card-heading { flex:1 1 240px; align-items:center; }
+.task-obligations-grid.task-view-list .task-tools { flex:0 0 auto; margin:0 24px 0 8px; }
+.task-obligations-grid.task-view-list .task-card-check { right:8px; bottom:auto; top:50%; transform:translateY(-50%); }
+.task-obligations-grid.task-view-list .email-row { flex:1 1 100%; padding:5px 0 0 24px; }
+.task-obligations-grid.task-view-list > .global-email { border:0; border-bottom:1px solid var(--verde-borda,#d7e6df); border-radius:0; background:transparent; }
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .task-view-switch { background:var(--surface,#1b2921); border-color:var(--verde-borda,#344b3b); }
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .task-view-switch button.active { background:var(--cd-green-soft,#203d2e); color:var(--cd-green-text,#d8eee1); }
