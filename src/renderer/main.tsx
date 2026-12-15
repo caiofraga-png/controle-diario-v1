@@ -262,6 +262,8 @@ function App() {
       .catch(() => { if (active) setSelectedStartProfile(profiles[0].id); });
     return () => { active = false; };
   }, [profiles, selectedStartProfile, geralHasTasks]);
+  const [menuSectionsOpen, setMenuSectionsOpen] = useState({ expediente: true, acessoRapido: true, gerenciamento: true });
+  function toggleMenuSection(section: keyof typeof menuSectionsOpen) { setMenuSectionsOpen(current => ({ ...current, [section]: !current[section] })); }
   const allowedMenuTabs = new Set<string>(["sistema", "sobre", "atendimentos", ...(config?.layout?.abas ?? ["tarefas","manutencoes","promocoes","meta","inadimplencia","supervisao","configuracao"])]);
   const showMenu = (id:string) => (id === "administracao" || id === "supervisao" || allowedMenuTabs.has(id)) && (id !== "administracao" || firebaseAccess?.user?.role === "admin") && (id !== "promocoes" || firebaseAccess?.status === "approved") && (id !== "supervisao" || isManager || overviewNoticeAccess.length > 0);
   useEffect(() => { if (firebaseAccess?.status === "approved" && tab !== "sistema" && !showMenu(tab)) setTab("sistema"); }, [firebaseAccess?.status, firebaseAccess?.user?.role, config?.layout?.abas?.join("|"), tab, overviewNoticeAccess.join("|")]);
@@ -325,21 +327,35 @@ function App() {
     <aside className="app-sidebar">
       <a className="sidebar-brand sidebar-home-link" href="./" aria-label="CONTROLE DIÁRIO — voltar à página inicial"><span className="sidebar-monogram">CD</span><div><strong>CONTROLE</strong><span>DIÁRIO</span></div></a>
       <div className="sidebar-company-top"><img src="./leste-logo.svg" alt="Leste Telecom" /></div>
-      {firebaseAccess?.status === "approved" && <>
-        <div className="sidebar-section-label">EXPEDIENTE</div>
-        {showMenu("supervisao")&&<button className={`sidebar-item ${tab==="supervisao"?"active":""}`} onClick={()=>setTab("supervisao")}><span className="sidebar-icon">◉</span><span>Visão Geral</span></button>}
-        {showMenu("tarefas")&&<button className={`sidebar-item ${tab==="tarefas"?"active":""}`} onClick={()=>setTab("tarefas")}><span className="sidebar-icon">✓</span><span>Expediente</span></button>}
-        {showMenu("atendimentos")&&<button className={`sidebar-item ${tab==="atendimentos"?"active":""}`} onClick={()=>setTab("atendimentos")}><span className="sidebar-icon">▤</span><span>Atendimentos</span></button>}
-        {showMenu("inadimplencia")&&<button className={`sidebar-item ${tab==="inadimplencia"?"active":""}`} onClick={()=>setTab("inadimplencia")}><span className="sidebar-icon">⚠</span><span>Inadimplência</span></button>}
-        {showMenu("manutencoes")&&<button className={`sidebar-item ${tab==="manutencoes"?"active":""}`} onClick={()=>setTab("manutencoes")}><span className="sidebar-icon">⚒</span><span>Área Falha</span></button>}
-        {showMenu("promocoes")&&<button className={`sidebar-item ${tab==="promocoes"?"active":""}`} onClick={()=>setTab("promocoes")}><span className="sidebar-icon">％</span><span>Promoções</span></button>}
-        {showMenu("meta")&&<button className="sidebar-item" disabled title="Funcionalidade planejada"><span className="sidebar-icon">◎</span><span>Meta</span><span className="sidebar-soon">EM BREVE</span></button>}
-        <div className="sidebar-section-label">GERENCIAMENTO</div>
-        {showMenu("configuracao")&&<button className={`sidebar-item ${tab==="configuracao"?"active":""}`} onClick={()=>setTab("configuracao")}><span className="sidebar-icon">⚙</span><span>Configuração</span></button>}
-        {showMenu("administracao")&&<button className={`sidebar-item ${tab==="administracao"?"active":""}`} onClick={()=>setTab("administracao")}><span className="sidebar-icon">♙</span><span>Administração</span></button>}
-      </>}
-      <button className={`sidebar-item ${tab==="sobre"?"active":""}`} onClick={()=>setTab("sobre")}><span className="sidebar-icon">ⓘ</span><span>Sobre o site</span></button>
-      <button className={`sidebar-item ${tab==="sistema"?"active":""}`} onClick={()=>setTab("sistema")}><span className="sidebar-icon">◈</span><span>Sistema</span></button>
+      <div className="sidebar-menu-groups">
+        <section className="sidebar-menu-section">
+          <button type="button" className="sidebar-section-toggle" aria-expanded={menuSectionsOpen.expediente} onClick={() => toggleMenuSection("expediente")}><span>EXPEDIENTE</span><span className="sidebar-section-chevron">{menuSectionsOpen.expediente ? "▾" : "▸"}</span></button>
+          {menuSectionsOpen.expediente && firebaseAccess?.status === "approved" && <div className="sidebar-section-items">
+            {showMenu("supervisao")&&<button className={`sidebar-item ${tab==="supervisao"?"active":""}`} onClick={()=>setTab("supervisao")}><span className="sidebar-icon">◉</span><span>Visão Geral</span></button>}
+            {showMenu("tarefas")&&<button className={`sidebar-item ${tab==="tarefas"?"active":""}`} onClick={()=>setTab("tarefas")}><span className="sidebar-icon">✓</span><span>Expediente</span></button>}
+            {showMenu("atendimentos")&&<button className={`sidebar-item ${tab==="atendimentos"?"active":""}`} onClick={()=>setTab("atendimentos")}><span className="sidebar-icon">▤</span><span>Atendimentos</span></button>}
+            {showMenu("inadimplencia")&&<button className={`sidebar-item ${tab==="inadimplencia"?"active":""}`} onClick={()=>setTab("inadimplencia")}><span className="sidebar-icon">⚠</span><span>Inadimplência</span></button>}
+            {showMenu("manutencoes")&&<button className={`sidebar-item ${tab==="manutencoes"?"active":""}`} onClick={()=>setTab("manutencoes")}><span className="sidebar-icon">⚒</span><span>Área Falha</span></button>}
+            {showMenu("promocoes")&&<button className={`sidebar-item ${tab==="promocoes"?"active":""}`} onClick={()=>setTab("promocoes")}><span className="sidebar-icon">％</span><span>Promoções</span></button>}
+            {showMenu("meta")&&<button className="sidebar-item" disabled title="Funcionalidade planejada"><span className="sidebar-icon">◎</span><span>Meta</span><span className="sidebar-soon">EM BREVE</span></button>}
+          </div>}
+        </section>
+        <section className="sidebar-menu-section">
+          <button type="button" className="sidebar-section-toggle" aria-expanded={menuSectionsOpen.acessoRapido} onClick={() => toggleMenuSection("acessoRapido")}><span>ACESSO RÁPIDO</span><span className="sidebar-section-chevron">{menuSectionsOpen.acessoRapido ? "▾" : "▸"}</span></button>
+          {menuSectionsOpen.acessoRapido && <div className="sidebar-section-items"><div className="sidebar-quick-note">Os atalhos corporativos permanecem disponíveis no cabeçalho.</div></div>}
+        </section>
+        <section className="sidebar-menu-section">
+          <button type="button" className="sidebar-section-toggle" aria-expanded={menuSectionsOpen.gerenciamento} onClick={() => toggleMenuSection("gerenciamento")}><span>GERENCIAMENTO</span><span className="sidebar-section-chevron">{menuSectionsOpen.gerenciamento ? "▾" : "▸"}</span></button>
+          {menuSectionsOpen.gerenciamento && <div className="sidebar-section-items">
+            {firebaseAccess?.status === "approved" && <>
+              {showMenu("configuracao")&&<button className={`sidebar-item ${tab==="configuracao"?"active":""}`} onClick={()=>setTab("configuracao")}><span className="sidebar-icon">⚙</span><span>Configuração</span></button>}
+              {showMenu("administracao")&&<button className={`sidebar-item ${tab==="administracao"?"active":""}`} onClick={()=>setTab("administracao")}><span className="sidebar-icon">♙</span><span>Administração</span></button>}
+            </>}
+            <button className={`sidebar-item ${tab==="sobre"?"active":""}`} onClick={()=>setTab("sobre")}><span className="sidebar-icon">ⓘ</span><span>Sobre o site</span></button>
+            <button className={`sidebar-item ${tab==="sistema"?"active":""}`} onClick={()=>setTab("sistema")}><span className="sidebar-icon">◈</span><span>Sistema</span></button>
+          </div>}
+        </section>
+      </div>
       <div className="sidebar-company-footer"><img src="./leste-logo.svg" alt="Leste Telecom" /></div>
       <div className="sidebar-footer"><span className={firebaseAccess?.status==="approved"?"connection-dot connected":"connection-dot"}></span><span>{firebaseAccess?.status==="approved"?"Conectado":"Não conectado"}</span></div>
     </aside>
