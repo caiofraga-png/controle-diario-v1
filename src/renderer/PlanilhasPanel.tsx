@@ -26,6 +26,7 @@ export default function PlanilhasPanel({perfilId,perfis,canManage,mode="access"}
  const [sheetGroup,setSheetGroup]=useState("");
  const [sheetProfiles,setSheetProfiles]=useState<string[]>([]);
  const [showEditor,setShowEditor]=useState(false);
+ const [searchTerm,setSearchTerm]=useState("");
 
  async function load(){
   setLoading(true);setError("");
@@ -62,12 +63,19 @@ export default function PlanilhasPanel({perfilId,perfis,canManage,mode="access"}
  }
  const visibleSheets=useMemo(()=>catalog.planilhas.filter(s=>s.ativo&& (perfilId==="GERAL"?s.perfis.length>0:s.perfis.includes(perfilId))),[catalog,perfilId]);
  const groups=catalog.grupos.slice().sort((a,b)=>a.ordem-b.ordem);
+ const normalizedSearch=searchTerm.trim().toLocaleLowerCase("pt-BR");
+ const filteredSheets=useMemo(()=>visibleSheets.filter(item=>{
+  if(!normalizedSearch)return true;
+  const groupName=catalog.grupos.find(group=>group.id===item.grupoId)?.nome??"";
+  return item.nome.toLocaleLowerCase("pt-BR").includes(normalizedSearch)||groupName.toLocaleLowerCase("pt-BR").includes(normalizedSearch);
+ }),[visibleSheets,catalog.grupos,normalizedSearch]);
  return <section className="spreadsheets-workspace">
-  {mode==="access"&&<div className="workspace-intro"><h2>Arquivos</h2><p>Acesso rápido aos arquivos disponíveis.</p></div>}
+  {mode==="access"&&<div className="workspace-intro"><h2>Arquivos</h2><p>Acesso rápido aos arquivos disponíveis.</p><div className="files-search"><span aria-hidden="true">⌕</span><input type="search" value={searchTerm} onChange={e=>setSearchTerm(e.target.value)} placeholder="Pesquisar arquivos..." aria-label="Pesquisar arquivos"/></div></div>}
   {loading?<p>CARREGANDO PLANILHAS…</p>:error&&<p className="system-message">{error}</p>}
   {mode==="access"&&!loading&&(!perfilId||perfilId==="")?<p>Selecione um perfil no Expediente para visualizar os atalhos correspondentes.</p>:null}
-  {mode==="access"&&!loading&&perfilId&&groups.map(g=>{const items=visibleSheets.filter(s=>s.grupoId===g.id).sort((a,b)=>a.ordem-b.ordem);if(!items.length)return null;return <section className="spreadsheet-group" key={g.id}><h3><span>{g.icone||"📁"}</span>{g.nome}</h3><div className="spreadsheet-grid">{items.map(s=><div className="spreadsheet-card" key={s.id}>{s.url?<a href={s.url} target="_blank" rel="noopener noreferrer"><span className="spreadsheet-card-icon">{s.icone||"📊"}</span><strong>{s.nome}</strong><span className="spreadsheet-card-arrow">›</span></a>:<div className="spreadsheet-card-link-pending"><span className="spreadsheet-card-icon">{s.icone||"📊"}</span><strong>{s.nome}</strong></div>}</div>)}</div></section>;})}
-  {mode==="access"&&!loading&&perfilId&&visibleSheets.length===0&&<p className="empty-obligations">Não há planilhas vinculadas a este perfil.</p>}
+  {mode==="access"&&!loading&&perfilId&&groups.map(g=>{const items=filteredSheets.filter(s=>s.grupoId===g.id).sort((a,b)=>a.ordem-b.ordem);if(!items.length)return null;return <section className="spreadsheet-group" key={g.id}><h3><span>{g.icone||"📁"}</span>{g.nome}</h3><div className="spreadsheet-grid">{items.map(s=><div className="spreadsheet-card" key={s.id}>{s.url?<a href={s.url} target="_blank" rel="noopener noreferrer"><span className="spreadsheet-card-icon">{s.icone||"📊"}</span><strong>{s.nome}</strong><span className="spreadsheet-card-arrow">›</span></a>:<div className="spreadsheet-card-link-pending"><span className="spreadsheet-card-icon">{s.icone||"📊"}</span><strong>{s.nome}</strong></div>}</div>)}</div></section>;})}
+  {mode==="access"&&!loading&&perfilId&&visibleSheets.length===0&&<p className="empty-obligations">Não há arquivos vinculados a este perfil.</p>}
+  {mode==="access"&&!loading&&perfilId&&visibleSheets.length>0&&filteredSheets.length===0&&<p className="empty-obligations">Nenhum arquivo encontrado para “{searchTerm}”.</p>}
   {mode==="manage"&&canManage&&<section className="spreadsheet-admin card"><div className="spreadsheet-admin-head"><div><h3>GERENCIAR PLANILHAS</h3><p>Administradores e Supervisores podem organizar grupos, links e perfis autorizados.</p></div><button className="primary" onClick={resetSheet}>NOVA PLANILHA</button></div>
    <div className="spreadsheet-group-form"><h4>{editingGroup?"EDITAR GRUPO":"NOVO GRUPO"}</h4><input aria-label="Ícone do grupo" value={groupIcon} onChange={e=>setGroupIcon(e.target.value)} maxLength={4}/><input aria-label="Nome do grupo" placeholder="Nome do grupo" value={groupName} onChange={e=>setGroupName(e.target.value)}/><button onClick={()=>void saveGroup()} disabled={saving}>SALVAR GRUPO</button>{editingGroup&&<button onClick={()=>{setEditingGroup(null);setGroupName("");setGroupIcon("📁")}}>CANCELAR</button>}</div>
    {groups.map(g=><div className="spreadsheet-admin-row" key={g.id}><span>{g.icone} {g.nome}</span><button onClick={()=>{setEditingGroup(g.id);setGroupName(g.nome);setGroupIcon(g.icone)}}>EDITAR GRUPO</button><button onClick={()=>void deleteGroup(g.id)}>EXCLUIR GRUPO</button></div>)}
