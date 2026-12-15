@@ -63,7 +63,7 @@ export default function PlanilhasPanel({perfilId,perfis,canManage,mode="access"}
  const visibleSheets=useMemo(()=>catalog.planilhas.filter(s=>s.ativo&& (perfilId==="GERAL"?s.perfis.length>0:s.perfis.includes(perfilId))),[catalog,perfilId]);
  const groups=catalog.grupos.slice().sort((a,b)=>a.ordem-b.ordem);
  return <section className="spreadsheets-workspace">
-  {mode==="access"&&<div className="workspace-intro"><h2>Planilhas</h2><p>Acesso rápido às planilhas disponíveis para o perfil selecionado.</p></div>}
+  {mode==="access"&&<div className="workspace-intro"><h2>Arquivos</h2><p>Acesso rápido aos arquivos disponíveis.</p></div>}
   {loading?<p>CARREGANDO PLANILHAS…</p>:error&&<p className="system-message">{error}</p>}
   {mode==="access"&&!loading&&(!perfilId||perfilId==="")?<p>Selecione um perfil no Expediente para visualizar os atalhos correspondentes.</p>:null}
   {mode==="access"&&!loading&&perfilId&&groups.map(g=>{const items=visibleSheets.filter(s=>s.grupoId===g.id).sort((a,b)=>a.ordem-b.ordem);if(!items.length)return null;return <section className="spreadsheet-group" key={g.id}><h3><span>{g.icone||"📁"}</span>{g.nome}</h3><div className="spreadsheet-grid">{items.map(s=><div className="spreadsheet-card" key={s.id}>{s.url?<a href={s.url} target="_blank" rel="noopener noreferrer"><span className="spreadsheet-card-icon">{s.icone||"📊"}</span><strong>{s.nome}</strong><span className="spreadsheet-card-arrow">›</span></a>:<div className="spreadsheet-card-link-pending"><span className="spreadsheet-card-icon">{s.icone||"📊"}</span><strong>{s.nome}</strong></div>}</div>)}</div></section>;})}
