@@ -2429,3 +2429,105 @@ body { min-height:100vh; min-height:100dvh; }
 .task-obligations-grid.task-view-list > .global-email { border:0; border-bottom:1px solid var(--verde-borda,#d7e6df); border-radius:0; background:transparent; }
 :is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .task-view-switch { background:var(--surface,#1b2921); border-color:var(--verde-borda,#344b3b); }
 :is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .task-view-switch button.active { background:var(--cd-green-soft,#203d2e); color:var(--cd-green-text,#d8eee1); }
+
+
+/* Refinamento da visualização em lista: hierarquia, alinhamento e leitura. */
+.task-obligations-grid.task-view-list { gap:0; }
+.task-obligations-grid.task-view-list > .task-row.task-card {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  column-gap:14px;
+  row-gap:7px;
+  min-height:0;
+  padding:11px 12px;
+  border:0;
+  border-bottom:1px solid #e2ebe5;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  transition:background-color .15s ease;
+}
+.task-obligations-grid.task-view-list > .task-row.task-card:first-of-type { border-top:1px solid #e2ebe5; }
+.task-obligations-grid.task-view-list > .task-row.task-card:hover { background:#f5faf7; }
+.task-obligations-grid.task-view-list .task-card-heading {
+  min-width:0;
+  align-items:center;
+  gap:9px;
+  font-size:13px;
+  line-height:1.4;
+  font-weight:650;
+}
+.task-obligations-grid.task-view-list .task-card-heading > span,
+.task-obligations-grid.task-view-list .task-card-heading > button {
+  font-size:13px;
+  line-height:1.4;
+}
+.task-obligations-grid.task-view-list .task-tools {
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:flex-end;
+  gap:6px;
+  margin:0;
+}
+.task-obligations-grid.task-view-list .task-tools button {
+  padding:4px 9px;
+  border-radius:999px;
+  background:#fff;
+  font-size:9px;
+  letter-spacing:.25px;
+}
+.task-obligations-grid.task-view-list .task-card-check {
+  position:static;
+  grid-column:1;
+  grid-row:1;
+  justify-self:start;
+  transform:none;
+  margin-left:2px;
+  font-size:14px;
+}
+.task-obligations-grid.task-view-list .task-card.is-complete .task-card-heading { opacity:.72; }
+.task-obligations-grid.task-view-list .email-row {
+  grid-column:1 / -1;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:0 0 0 20px;
+  padding:1px 0 0;
+  font-size:11px;
+  line-height:1.4;
+  color:#68796f;
+}
+.task-obligations-grid.task-view-list .email-row input {
+  width:14px;
+  height:14px;
+  margin:0;
+  accent-color:var(--cd-green-primary,#16834b);
+}
+.task-obligations-grid.task-view-list .email-name {
+  font-size:11px;
+  color:inherit;
+}
+.task-obligations-grid.task-view-list > .global-email {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:0;
+  padding:10px 12px;
+  border:0;
+  border-bottom:1px solid #e2ebe5;
+  border-radius:0;
+  background:transparent;
+  font-size:12px;
+}
+.task-obligations-grid.task-view-list > .global-email input { accent-color:var(--cd-green-primary,#16834b); }
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .task-obligations-grid.task-view-list > .task-row.task-card,
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .task-obligations-grid.task-view-list > .global-email { border-color:var(--verde-borda,#344b3b); }
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .task-obligations-grid.task-view-list > .task-row.task-card:hover { background:var(--cd-green-soft,#203d2e); }
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .task-obligations-grid.task-view-list .task-tools button { background:var(--surface,#1b2921); color:var(--cd-green-text,#d8eee1); border-color:var(--cd-green-border,#426a52); }
+@media(max-width:560px) {
+  .task-obligations-grid.task-view-list > .task-row.task-card { grid-template-columns:minmax(0,1fr); row-gap:6px; }
+  .task-obligations-grid.task-view-list .task-tools { justify-content:flex-start; }
+  .task-obligations-grid.task-view-list .email-row { margin-left:10px; }
+}
