@@ -449,7 +449,7 @@ body::before { background: none; }
 }
 .app-main { position: relative; z-index: 1; }
 .app-sidebar { z-index: 18; }
-.app-main > .header > .sidebar-company-top { display: flex; justify-content: flex-end; align-items: center; min-height: 34px; margin: -18px 8px 12px; }
+.app-sidebar > .sidebar-company-top { display: flex; justify-content: center; align-items: center; width: 100%; min-height: 34px; margin: 0 0 12px; }
 .sidebar-company-top img { display: block; width: 92px; max-height: 34px; object-fit: contain; }
 .sidebar-company-footer { display: flex; justify-content: center; align-items: center; padding: 12px 6px 10px; margin-top: auto; border-top: 1px solid rgba(255,255,255,.14); }
 .sidebar-company-footer img { display: block; width: 150px; max-width: 100%; height: auto; max-height: 54px; object-fit: contain; }
