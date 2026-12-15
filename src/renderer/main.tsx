@@ -360,13 +360,16 @@ function App() {
           {showMenu("manutencoes")&&<button className={`sidebar-item ${tab==="manutencoes"?"active":""}`} onClick={()=>setTab("manutencoes")}><span className="sidebar-icon">⚒</span><span>Área Falha</span></button>}
           {showMenu("promocoes")&&<button className={`sidebar-item ${tab==="promocoes"?"active":""}`} onClick={()=>setTab("promocoes")}><span className="sidebar-icon">％</span><span>Promoções</span></button>}
         </>}
-        <button className="sidebar-section-toggle" aria-expanded={expandedSidebarSection==="gerenciamento"} onClick={()=>setExpandedSidebarSection(current=>current==="gerenciamento"?null:"gerenciamento")}><span>GERENCIAMENTO</span><span className="sidebar-section-toggle-icon">{expandedSidebarSection==="gerenciamento"?"−":"+"}</span></button>
-        {expandedSidebarSection==="gerenciamento"&&<>
-          {showMenu("configuracao")&&<button className={`sidebar-item ${tab==="configuracao"?"active":""}`} onClick={()=>setTab("configuracao")}><span className="sidebar-icon">⚙</span><span>Configuração</span></button>}
-        </>}
       </>}
-      <button className={`sidebar-item ${tab==="sobre"?"active":""}`} onClick={()=>setTab("sobre")}><span className="sidebar-icon">ⓘ</span><span>Sobre o site</span></button>
-      <button className={`sidebar-item ${tab==="sistema"?"active":""}`} onClick={()=>setTab("sistema")}><span className="sidebar-icon">◈</span><span>Sistema</span></button>
+      <button className="sidebar-section-toggle" aria-expanded={expandedSidebarSection==="gerenciamento"} onClick={()=>setExpandedSidebarSection(current=>current==="gerenciamento"?null:"gerenciamento")}><span>GERENCIAMENTO</span><span className="sidebar-section-toggle-icon">{expandedSidebarSection==="gerenciamento"?"−":"+"}</span></button>
+      {expandedSidebarSection==="gerenciamento"&&<>
+        {firebaseAccess?.status === "approved" && <>
+          {showMenu("configuracao")&&<button className={`sidebar-item ${tab==="configuracao"?"active":""}`} onClick={()=>setTab("configuracao")}><span className="sidebar-icon">⚙</span><span>Configuração</span></button>}
+          {firebaseAccess?.user?.role==="admin"&&<button className={`sidebar-item ${tab==="administracao"?"active":""}`} onClick={()=>setTab("administracao")}><span className="sidebar-icon">▣</span><span>Administração</span></button>}
+        </>}
+        <button className={`sidebar-item ${tab==="sobre"?"active":""}`} onClick={()=>setTab("sobre")}><span className="sidebar-icon">ⓘ</span><span>Sobre o site</span></button>
+        <button className={`sidebar-item ${tab==="sistema"?"active":""}`} onClick={()=>setTab("sistema")}><span className="sidebar-icon">◈</span><span>Sistema</span></button>
+      </>}
       <div className="sidebar-company-footer"><img src="./leste-logo.svg" alt="Leste Telecom" /></div>
       <div className="sidebar-footer"><span className={firebaseAccess?.status==="approved"?"connection-dot connected":"connection-dot"}></span><span>{firebaseAccess?.status==="approved"?"Conectado":"Não conectado"}</span></div>
     </aside>
