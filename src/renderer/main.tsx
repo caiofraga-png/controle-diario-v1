@@ -367,7 +367,7 @@ function App() {
           {showMenu("planilhas")&&<button className={`sidebar-item ${tab==="planilhas"?"active":""}`} onClick={()=>setTab("planilhas")}><span className="sidebar-icon">▦</span><span>Arquivos</span></button>}
           {showMenu("atendimentos")&&<button className={`sidebar-item ${tab==="atendimentos"?"active":""}`} onClick={()=>setTab("atendimentos")}><span className="sidebar-icon">▤</span><span>Atendimentos</span></button>}
         </>}
-        <button className="sidebar-section-toggle" aria-expanded={expandedSidebarSection.acesso} onClick={()=>setExpandedSidebarSection(current=>({...current, acesso:!current.acesso}))}><span>ACESSO RÁPIDO</span><span className="sidebar-section-toggle-icon">{expandedSidebarSection.acesso?"−":"+"}</span></button>
+        <button className="sidebar-section-toggle" aria-expanded={expandedSidebarSection.acesso} onClick={()=>setExpandedSidebarSection(current=>({...current, acesso:!current.acesso}))}><span>COMUNICAÇÃO</span><span className="sidebar-section-toggle-icon">{expandedSidebarSection.acesso?"−":"+"}</span></button>
         {expandedSidebarSection.acesso&&<>
           {showMenu("inadimplencia")&&<button className={`sidebar-item ${tab==="inadimplencia"?"active":""}`} onClick={()=>setTab("inadimplencia")}><span className="sidebar-icon">⚠</span><span>Inadimplência</span></button>}
           {showMenu("manutencoes")&&<button className={`sidebar-item ${tab==="manutencoes"?"active":""}`} onClick={()=>setTab("manutencoes")}><span className="sidebar-icon">⚒</span><span>Área Falha</span></button>}
