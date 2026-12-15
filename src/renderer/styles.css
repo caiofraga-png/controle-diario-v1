@@ -2531,3 +2531,15 @@ body { min-height:100vh; min-height:100dvh; }
   .task-obligations-grid.task-view-list .task-tools { justify-content:flex-start; }
   .task-obligations-grid.task-view-list .email-row { margin-left:10px; }
 }
+
+
+/* Caixa de conclusão visível apenas no modo lista. */
+.task-obligations-grid.task-view-list .task-list-completion {
+  flex:0 0 16px;
+  width:16px;
+  height:16px;
+  margin:0 2px 0 0;
+  accent-color:var(--cd-green-primary,#16834b);
+  cursor:pointer;
+}
+.task-obligations-grid.task-view-list .task-list-completion:disabled { cursor:wait; opacity:.65; }
