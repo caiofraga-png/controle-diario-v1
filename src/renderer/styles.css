@@ -2582,3 +2582,29 @@ body { min-height:100vh; min-height:100dvh; }
   color:var(--texto-suave,#a9b8c7)!important;
   opacity:1;
 }
+
+/* Contraste dos filtros e cabeçalhos da Visão Geral nos temas escuros. */
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .supervision-panel {
+  color:var(--texto,#e7edf5);
+}
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .supervision-panel label {
+  color:var(--texto,#e7edf5)!important;
+}
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .supervision-panel input:not([type="checkbox"]):not([type="radio"]),
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .supervision-panel select {
+  background:var(--surface,#1b2921)!important;
+  color:var(--texto,#e7edf5)!important;
+  border-color:var(--verde-borda,#45604f)!important;
+  color-scheme:dark;
+}
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .supervision-panel input::placeholder {
+  color:var(--texto-suave,#a9b8c7)!important;
+  opacity:1;
+}
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .supervision-panel select option {
+  background:var(--surface,#1b2921);
+  color:var(--texto,#e7edf5);
+}
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .supervision-panel table th {
+  color:var(--texto,#e7edf5);
+}
