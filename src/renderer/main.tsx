@@ -384,7 +384,6 @@ function App() {
         <button className={`sidebar-item ${tab==="sobre"?"active":""}`} onClick={()=>setTab("sobre")}><span className="sidebar-icon">ⓘ</span><span>Sobre o site</span></button>
         <button className={`sidebar-item ${tab==="sistema"?"active":""}`} onClick={()=>setTab("sistema")}><span className="sidebar-icon">◈</span><span>Sistema</span></button>
       </>}
-      <div className="sidebar-company-footer"><img src="./leste-logo.svg" alt="Leste Telecom" /></div>
       <div className="sidebar-footer"><span className={firebaseAccess?.status==="approved"?"connection-dot connected":"connection-dot"}></span><span>{firebaseAccess?.status==="approved"?"Conectado":"Não conectado"}</span></div>
     </aside>
     <div className="app-main">
