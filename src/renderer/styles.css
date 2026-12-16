@@ -2554,13 +2554,3 @@ body { min-height:100vh; min-height:100dvh; }
 :is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .files-search { background:var(--surface,#1b2921); border-color:var(--verde-borda,#344b3b); }
 
 
-/* Alerta de expediente de dia anterior ainda em produção */
-.previous-expediente-alert{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 22px;padding:16px 18px;border:1px solid #e3c27b;border-left:5px solid #c28a22;border-radius:10px;background:#fff8e8;color:#59451f}
-.previous-expediente-alert-copy{min-width:0}
-.previous-expediente-alert strong{display:block;font-size:13px;letter-spacing:.35px}
-.previous-expediente-alert p{margin:7px 0 0;font-size:13px;line-height:1.5}
-.previous-expediente-alert button{flex:0 0 auto;border:1px solid #9b6a16;border-radius:7px;padding:10px 13px;background:#9b6a16;color:#fff;font-size:11px;font-weight:700;cursor:pointer}
-.previous-expediente-alert button:disabled{opacity:.55;cursor:default}
-:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .previous-expediente-alert{background:#382f1e;border-color:#80632e;border-left-color:#d6a64e;color:#f5e8c9}
-:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .previous-expediente-alert button{background:#bd8b35;border-color:#bd8b35;color:#17130b}
-@media(max-width:640px){.previous-expediente-alert{align-items:stretch;flex-direction:column;gap:12px}.previous-expediente-alert button{width:100%}}
