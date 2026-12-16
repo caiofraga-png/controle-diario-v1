@@ -2553,4 +2553,32 @@ body { min-height:100vh; min-height:100dvh; }
 .files-search input::placeholder { color:var(--texto-suave,#87958d); }
 :is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) .files-search { background:var(--surface,#1b2921); border-color:var(--verde-borda,#344b3b); }
 
-
+/* Legibilidade dos campos editáveis em todos os temas escuros. */
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  textarea,
+  select,
+  [contenteditable="true"],
+  .creation-editor,
+  .observation textarea,
+  .incomplete-close-observation textarea,
+  .attendance-field input,
+  .attendance-field textarea,
+  .roteiro-text-editor,
+  .sheet td input,
+  .advanced-sheet td input,
+  .config-form input,
+  .config-form textarea,
+  .config-form select
+) {
+  color:var(--texto,#e7edf5)!important;
+  caret-color:var(--texto,#e7edf5);
+}
+:is(html[data-theme="corporate-dark"],html[data-theme="midnight-blue"],html[data-theme="midnight-violet"]) :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  textarea,
+  select
+)::placeholder {
+  color:var(--texto-suave,#a9b8c7)!important;
+  opacity:1;
+}
