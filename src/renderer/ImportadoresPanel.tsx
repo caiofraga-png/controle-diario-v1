@@ -39,7 +39,7 @@ function parseTmaDate(v:unknown):Date|null{
  const x=unwrap(v);if(x instanceof Date&&!isNaN(x.getTime()))return x;
  if(typeof x==="number")return new Date(Date.UTC(1899,11,30)+x*86400000);
  const s=String(x??"").trim();if(!s)return null;
- const m=s.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})\\s+(\\d{1,2}):(\\d{2})(?::(\\d{2}))?$/);
+ const m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
  if(m)return new Date(Number(m[3]),Number(m[2])-1,Number(m[1]),Number(m[4]),Number(m[5]),Number(m[6]??0));
  const d=new Date(s);return isNaN(d.getTime())?null:d;
 }
