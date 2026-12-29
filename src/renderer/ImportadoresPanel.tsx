@@ -27,7 +27,14 @@ function headerIndex(row:SourceRow,name:string){return row.headers.findIndex(h=>
 function field(row:SourceRow,name:string){const i=headerIndex(row,name);return i<0?"":unwrap(row.values[i]);}
 function fieldAny(row:SourceRow,names:string[]){for(const name of names){const v=field(row,name);if(String(v??"").trim())return v;}return "";}
 function equipment(value:unknown){const raw=String(value??"").trim();if(!raw)return ["",""];const i=raw.indexOf("|");return i<0?[raw,""]:[raw.slice(0,i).trim(),raw.slice(i+1).trim()];}
-async function generateRetirada(files:File[]){
+function consolidatedFileName(importerName:string){
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"2-digit",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+ const part=(type:string)=>parts.find(p=>p.type===type)?.value??"00";
+ const date=`${part("year")}${part("month")}${part("day")}`;
+ const name=importerName.trim().toLocaleUpperCase("pt-BR").replace(/[<>:"/\\\\|?*]/g,"-");
+ return `${date} - ${name}_CONSOLIDADO.xlsx`;
+}
+async function generateRetirada(files:File[],importerName:string){
  if(files.length!==3||files.some(f=>!f.name.toLocaleLowerCase().endsWith(".xlsx")))throw new Error("Selecione os três arquivos XLSX: AGENDADAS, CRIADAS DO DIA e DEMANDA DO DIA.");
  const sources=["AGENDADAS","CRIADAS DO DIA","DEMANDA DO DIA"];
  const all=(await Promise.all(files.map((f,i)=>readRows(f,sources[i],i)))).flat();
@@ -54,7 +61,7 @@ async function generateRetirada(files:File[]){
  }
  ws.getRow(1).font={bold:true};ws.views=[{state:"frozen",ySplit:1}];ws.columns=headers.map(()=>({width:22}));
  const buffer=await wb.xlsx.writeBuffer();const blob=new Blob([buffer],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
- const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="RETIRADA_DE_EQUIPAMENTOS_CONSOLIDADO.xlsx";a.click();URL.revokeObjectURL(url);
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=consolidatedFileName(importerName);a.click();URL.revokeObjectURL(url);
  return {lidas:all.length,concluidas:completed.length,geradas:rows.length,duplicadas:completed.length-rows.length};
 }
 export default function ImportadoresPanel({perfilId,perfis,canManage,mode="access",tarefas=[]}:{perfilId:string;perfis:any[];canManage:boolean;mode?:"access"|"manage";tarefas?:any[]}){
@@ -68,7 +75,7 @@ export default function ImportadoresPanel({perfilId,perfis,canManage,mode="acces
  async function save(){if(!name.trim()||profiles.length===0){setError("INFORME O NOME E PELO MENOS UM PERFIL AUTORIZADO.");return;}const old=catalog.importadores.find(x=>x.id===editing);const item:Importer={id:editing??makeId(),nome:name.trim(),descricao:description.trim(),icone:icon.trim()||"📦",perfis:profiles,ordem:old?.ordem??catalog.importadores.length,ativo:true,tarefaId:taskId||undefined};if(await persist({...catalog,importadores:old?catalog.importadores.map(x=>x.id===item.id?item:x):[...catalog.importadores,item]})){setEditing(null);setName("");setDescription("");setProfiles([]);setTaskId("");}}
  async function move(item:Importer,delta:number){const sorted=[...catalog.importadores].sort((a,b)=>a.ordem-b.ordem),i=sorted.findIndex(x=>x.id===item.id),j=i+delta;if(j<0||j>=sorted.length)return;[sorted[i],sorted[j]]=[sorted[j],sorted[i]];await persist({...catalog,importadores:sorted.map((x,index)=>({...x,ordem:index}))});}
  const visible=useMemo(()=>catalog.importadores.filter(x=>x.ativo&&(perfilId==="GERAL"?x.perfis.length>0:x.perfis.includes(perfilId))).sort((a,b)=>a.ordem-b.ordem),[catalog,perfilId]);
- async function run(){setError("");setMessage("");setProcessing(true);try{if(files.some(f=>!f))throw new Error("Selecione os três arquivos antes de processar.");const result=await generateRetirada(files as File[]);setMessage(`ARQUIVO GERADO. Registros lidos: ${result.lidas}; concluídos: ${result.concluidas}; duplicados removidos: ${result.duplicadas}; registros exportados: ${result.geradas}.`);}catch(e){setError(e instanceof Error?e.message:"FALHA AO PROCESSAR OS ARQUIVOS.");}finally{setProcessing(false);}}
+ async function run(){setError("");setMessage("");setProcessing(true);try{if(files.some(f=>!f))throw new Error("Selecione os três arquivos antes de processar.");const result=await generateRetirada(files as File[],selected.nome);setMessage(`ARQUIVO GERADO. Registros lidos: ${result.lidas}; concluídos: ${result.concluidas}; duplicados removidos: ${result.duplicadas}; registros exportados: ${result.geradas}.`);}catch(e){setError(e instanceof Error?e.message:"FALHA AO PROCESSAR OS ARQUIVOS.");}finally{setProcessing(false);}}
  return <section className="spreadsheets-workspace">
   {mode==="access"&&<div className="workspace-intro"><h2>Importadores</h2><p>Selecione uma ferramenta, envie os arquivos de origem e gere a planilha consolidada.</p></div>}
   {loading?<p>CARREGANDO IMPORTADORES…</p>:null}{error&&<p className="system-message">{error}</p>}
