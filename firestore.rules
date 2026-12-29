@@ -498,7 +498,13 @@ service cloud.firestore {
       allow write: if activeManager();
     }
 
-    // Catálogo independente de importadores; os arquivos são processados localmente no navegador.\n    match /sharedImporters/{document=**} {\n      allow read: if approvedUser();\n      allow write: if activeManager();\n    }\n\n    // Legacy catalog remains manager-only. Scoped publishers may edit
+    // Catálogo independente de importadores; os arquivos são processados localmente no navegador.
+    match /sharedImporters/{document=**} {
+      allow read: if approvedUser();
+      allow write: if activeManager();
+    }
+
+    // Legacy catalog remains manager-only. Scoped publishers may edit
     // every campaign in the shared catalog while their permission is active.
     match /sharedPromotions/current {
       allow read: if approvedUser();

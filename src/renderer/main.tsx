@@ -32,7 +32,14 @@ function brDate(value: string) { const [y,m,d] = value.split("-"); return `${d}/
 function dateFromParts(y:number,m:number,d:number) { return `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`; }
 
 
-function normalizeTaskCreationText(value:string){return String(value??"").replaceAll("\\r\\n","\n").replaceAll("\\n","\n").replaceAll("\\r","\n").replace(/\r\n?/g,"\n");}
+function normalizeTaskCreationText(value:string){return String(value??"").replaceAll("\\r\
+","
+").replaceAll("\
+","
+").replaceAll("\\r","
+").replace(/\r
+?/g,"
+");}
 
 function resolveEmailVariables(value:string){
   const { year, month, day } = brazilTodayParts();
@@ -41,7 +48,9 @@ function resolveEmailVariables(value:string){
   const hojeFormatado=`${pad(day)}/${pad(month)}/${year}`;
   const yesterday = new Date(Date.UTC(year, month - 1, day - 1));
   const ontem=`${pad(yesterday.getUTCDate())}/${pad(yesterday.getUTCMonth()+1)}/${yesterday.getUTCFullYear()}`;
-  return value.replaceAll("\\n", "\n").replaceAll("{HOJE_YYYYMMDD}",hoje).replaceAll("{HOJE_DDMMYYYY}",hojeFormatado).replaceAll("{ONTEM_DDMMYYYY}",ontem);
+  return value.replaceAll("\
+", "
+").replaceAll("{HOJE_YYYYMMDD}",hoje).replaceAll("{HOJE_DDMMYYYY}",hojeFormatado).replaceAll("{ONTEM_DDMMYYYY}",ontem);
 }
 class AppErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state: { error: Error | null } = { error: null };
@@ -310,7 +319,9 @@ function App() {
   async function saveAttendance(record:any){ if(!state) throw new Error("INICIE UM EXPEDIENTE ANTES DE REGISTRAR TICKETS."); setBusy(true); try { const saved=await window.controleDiario.firebase.workflow.salvarAtendimento(record); setData((current:any)=>current?({...current,estado:saved}):current); } catch(e) { setMessage(e instanceof Error?e.message:"NÃO FOI POSSÍVEL SALVAR O TICKET NO EXPEDIENTE."); throw e; } finally { setBusy(false); } }
   async function replaceAttendances(records:any[]){ if(!state) throw new Error("INICIE UM EXPEDIENTE ANTES DE ALTERAR OS TICKETS."); setBusy(true); try { const saved=await window.controleDiario.firebase.workflow.substituirAtendimentos(records); setData((current:any)=>current?({...current,estado:saved}):current); } catch(e) { setMessage(e instanceof Error?e.message:"NÃO FOI POSSÍVEL ATUALIZAR OS ATENDIMENTOS."); throw e; } finally { setBusy(false); } }
   async function conclude(){if(prog.total>0 && prog.percentage<100){setIncompleteCloseNote("");setIncompleteCloseOpen(true);return;}setBusy(true);setMessage("");try{await window.controleDiario.firebase.workflow.concluir();await loadData();setSuccessPopup(true);}catch(e){setMessage(e instanceof Error?e.message:"NÃO FOI POSSÍVEL CONCLUIR O EXPEDIENTE.");}finally{setBusy(false);}}
-  async function confirmIncompleteClose(){setBusy(true);setMessage("");try{const note=incompleteCloseNote.trim();if(note){const existing=observation.trim();const added="ENCERRAMENTO INCOMPLETO: "+note;const merged=existing?existing+"\n\n"+added:added;await window.controleDiario.firebase.workflow.observacao(merged);setObservation(merged);}await window.controleDiario.firebase.workflow.concluir();setIncompleteCloseOpen(false);await loadData();setSuccessPopup(true);}catch(e){setMessage(e instanceof Error?e.message:"NÃO FOI POSSÍVEL CONCLUIR O EXPEDIENTE.");}finally{setBusy(false);}}
+  async function confirmIncompleteClose(){setBusy(true);setMessage("");try{const note=incompleteCloseNote.trim();if(note){const existing=observation.trim();const added="ENCERRAMENTO INCOMPLETO: "+note;const merged=existing?existing+"
+
+"+added:added;await window.controleDiario.firebase.workflow.observacao(merged);setObservation(merged);}await window.controleDiario.firebase.workflow.concluir();setIncompleteCloseOpen(false);await loadData();setSuccessPopup(true);}catch(e){setMessage(e instanceof Error?e.message:"NÃO FOI POSSÍVEL CONCLUIR O EXPEDIENTE.");}finally{setBusy(false);}}
   async function switchProfile(profileId:string){
     if (!state || profileId===state.perfil.id) { setProfileSwitch(false); return; }
     const pName = profileId === "GERAL" ? "GERAL" : profiles.find((p:any)=>p.id===profileId)?.nome ?? profileId;
@@ -367,7 +378,8 @@ function App() {
           {showMenu("supervisao")&&<button className={`sidebar-item ${tab==="supervisao"?"active":""}`} onClick={()=>setTab("supervisao")}><span className="sidebar-icon">◉</span><span>Visão Geral</span></button>}
           {showMenu("tarefas")&&<button className={`sidebar-item ${tab==="tarefas"?"active":""}`} onClick={()=>setTab("tarefas")}><span className="sidebar-icon">✓</span><span>Expediente</span></button>}
           {showMenu("planilhas")&&<button className={`sidebar-item ${tab==="planilhas"?"active":""}`} onClick={()=>setTab("planilhas")}><span className="sidebar-icon">▦</span><span>Arquivos</span></button>}
-          {showMenu("atendimentos")&&<button className={`sidebar-item ${tab==="importadores"?"active":""}`} onClick={()=>setTab("importadores")}><span className="sidebar-icon">⇧</span><span>Importadores</span></button>\n          {showMenu("atendimentos")&&<button className={`sidebar-item ${tab==="atendimentos"?"active":""}`} onClick={()=>setTab("atendimentos")}><span className="sidebar-icon">▤</span><span>Atendimentos</span></button>}}
+          {showMenu("importadores")&&<button className={`sidebar-item ${tab==="importadores"?"active":""}`} onClick={()=>setTab("importadores")}><span className="sidebar-icon">⇧</span><span>Importadores</span></button>}
+          {showMenu("atendimentos")&&<button className={`sidebar-item ${tab==="atendimentos"?"active":""}`} onClick={()=>setTab("atendimentos")}><span className="sidebar-icon">▤</span><span>Atendimentos</span></button>}
         </>}
         <button className="sidebar-section-toggle" aria-expanded={expandedSidebarSection.acesso} onClick={()=>setExpandedSidebarSection(current=>({...current, acesso:!current.acesso}))}><span>COMUNICAÇÃO</span><span className="sidebar-section-toggle-icon">{expandedSidebarSection.acesso?"−":"+"}</span></button>
         {expandedSidebarSection.acesso&&<>
@@ -392,7 +404,8 @@ function App() {
     <main className="content">
       {tab==="sobre" ? <section className="card about-site-card"> <div className="workspace-intro"> <h2>Controle Diário</h2> <p>Uma plataforma de organização e acompanhamento das atividades operacionais.</p> </div> <h3>Nossa finalidade</h3> <p>O Controle Diário nasceu como uma ferramenta para ajudar um atendente/backoffice a executar as tarefas do seu expediente.</p> <p>Diferente dos sistemas da empresa, este site não nasceu de um setor administrativo. O Controle Diário é uma ideia nascida no atendimento ao cliente via chat, criado por um atendente e auxiliado por seus colegas de trabalho.</p> <p>Por conta disso ele não tem acesso nem integração alguma com nenhum site, sistema ou planilha da empresa.</p> <p>Seu foco sempre foi facilitar a vida dos atendentes e analistas sem precisar ter privilégios de administrador em nenhum processo interno.</p> <p>Porém o projeto cresceu, ganhou novas áreas e funções. E muitas delas necessitam de acesso privilegiado aos códigos. Por isso a limitação de diversas funções. Isso não é um problema mas sim uma promessa.</p> <p>O Controle Diário é uma proposta de que é possível otimizar situações do cotidiano e ajudar na boa conclusão do expediente.</p> </section>  : tab==="planilhas" && firebaseAccess?.status==="approved" ? <PlanilhasPanel perfilId={activeSpreadsheetProfileId} perfis={config?.perfis?.perfis??[]} canManage={false} mode="access"/>
       : tab==="configuracao" ? (data?.configuracao ? <ConfigurationPanel initial={data.configuracao} onSave={saveConfig} onSaveLayout={savePersonalLayout} onClose={()=>setTab("tarefas")} busy={busy} embedded canManageCatalog={firebaseAccess?.user?.role==="admin" || firebaseAccess?.user?.isSupervisor===true} canAdmin={firebaseAccess?.user?.role==="admin"} themePreference={themePreference} onThemeChange={changeThemePreference} themeSaving={themeSaving} promotions={promotions} onSavePromotions={savePromotions} canManageSpreadsheets={isManager} canManageImporters={isManager} spreadsheetProfileId={activeSpreadsheetProfileId} spreadsheetProfiles={config?.perfis?.perfis??[]}/> : <section className="card"><div className="profile">CARREGANDO CONFIGURAÇÃO…</div></section>)
-      : tab==="importadores" && firebaseAccess?.status==="approved" ? <ImportadoresPanel perfilId={activeSpreadsheetProfileId} perfis={config?.perfis?.perfis??[]} canManage={false} mode="access"/>\n       : tab==="atendimentos" && firebaseAccess?.status==="approved" ? <AtendimentosPanel onSave={saveAttendance} hasExpediente={Boolean(state)} />
+      : tab==="importadores" && firebaseAccess?.status==="approved" ? <ImportadoresPanel perfilId={activeSpreadsheetProfileId} perfis={config?.perfis?.perfis??[]} canManage={false} mode="access"/>
+       : tab==="atendimentos" && firebaseAccess?.status==="approved" ? <AtendimentosPanel onSave={saveAttendance} hasExpediente={Boolean(state)} />
       : tab==="promocoes" && firebaseAccess?.status==="approved" ? <PromotionPanel promotions={promotions} message={promotionsMessage} canManage={firebaseAccess?.user?.role==="admin" || firebaseAccess?.user?.isSupervisor===true} onSave={savePromotions}/> 
       : tab==="manutencoes" && firebaseAccess?.status==="approved" ? <MaintenancePanel />
       : tab==="inadimplencia" && firebaseAccess?.status==="approved" ? <DelinquencyPanel />
