@@ -9,8 +9,9 @@ const PILOT:Importer={id:"retirada-equipamentos",nome:"Retirada de Equipamentos"
 const EMPTY:Catalog={schemaVersion:1,importadores:[PILOT]};
 const makeId=()=>globalThis.crypto?.randomUUID?.()??`importador-${Date.now()}`;
 const norm=(v:unknown)=>String(v??"").trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-const text=(v:unknown)=>v instanceof Date?v.toISOString():String(v??"").trim();
-const dateValue=(v:unknown)=>v instanceof Date?v.getTime():Date.parse(String(v??""))||0;
+function unwrap(v:unknown):unknown{if(v&&typeof v==="object"&&!(v instanceof Date)){const x=v as any;if(typeof x.hyperlink==="string")return x.hyperlink;if(typeof x.text==="string")return x.text;if(Array.isArray(x.richText))return x.richText.map((p:any)=>p.text??"").join("");if("result" in x)return x.result;}return v??"";}
+const text=(v:unknown)=>{const x=unwrap(v);return x instanceof Date?x.toISOString():String(x).trim();};
+const dateValue=(v:unknown)=>{const x=unwrap(v);if(x instanceof Date)return x.getTime();if(typeof x==="number")return Date.UTC(1899,11,30)+x*86400000;return Date.parse(String(x??""))||0;};
 type SourceRow={values:unknown[];headers:string[];source:string;order:number};
 async function readRows(file:File,source:string,order:number):Promise<SourceRow[]>{
  const wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());
@@ -22,7 +23,7 @@ async function readRows(file:File,source:string,order:number):Promise<SourceRow[
  return rows;
 }
 function headerIndex(row:SourceRow,name:string){return row.headers.findIndex(h=>norm(h)===norm(name));}
-function field(row:SourceRow,name:string){const i=headerIndex(row,name);return i<0?"":row.values[i]??"";}
+function field(row:SourceRow,name:string){const i=headerIndex(row,name);return i<0?"":unwrap(row.values[i]);}
 function fieldAny(row:SourceRow,names:string[]){for(const name of names){const v=field(row,name);if(String(v??"").trim())return v;}return "";}
 function equipment(value:unknown){const raw=String(value??"").trim();if(!raw)return ["",""];const i=raw.indexOf("|");return i<0?[raw,""]:[raw.slice(0,i).trim(),raw.slice(i+1).trim()];}
 async function generateRetirada(files:File[]){
