@@ -32,14 +32,7 @@ function brDate(value: string) { const [y,m,d] = value.split("-"); return `${d}/
 function dateFromParts(y:number,m:number,d:number) { return `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`; }
 
 
-function normalizeTaskCreationText(value:string){return String(value??"").replaceAll("\\r\
-","
-").replaceAll("\
-","
-").replaceAll("\\r","
-").replace(/\r
-?/g,"
-");}
+function normalizeTaskCreationText(value:string){return String(value??"").replaceAll("\\r\\n","\n").replaceAll("\\n","\n").replaceAll("\\r","\n").replace(/\r\n?/g,"\n");}
 
 function resolveEmailVariables(value:string){
   const { year, month, day } = brazilTodayParts();
@@ -48,9 +41,7 @@ function resolveEmailVariables(value:string){
   const hojeFormatado=`${pad(day)}/${pad(month)}/${year}`;
   const yesterday = new Date(Date.UTC(year, month - 1, day - 1));
   const ontem=`${pad(yesterday.getUTCDate())}/${pad(yesterday.getUTCMonth()+1)}/${yesterday.getUTCFullYear()}`;
-  return value.replaceAll("\
-", "
-").replaceAll("{HOJE_YYYYMMDD}",hoje).replaceAll("{HOJE_DDMMYYYY}",hojeFormatado).replaceAll("{ONTEM_DDMMYYYY}",ontem);
+  return value.replaceAll("\\n", "\n").replaceAll("{HOJE_YYYYMMDD}",hoje).replaceAll("{HOJE_DDMMYYYY}",hojeFormatado).replaceAll("{ONTEM_DDMMYYYY}",ontem);
 }
 class AppErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state: { error: Error | null } = { error: null };
@@ -319,9 +310,7 @@ function App() {
   async function saveAttendance(record:any){ if(!state) throw new Error("INICIE UM EXPEDIENTE ANTES DE REGISTRAR TICKETS."); setBusy(true); try { const saved=await window.controleDiario.firebase.workflow.salvarAtendimento(record); setData((current:any)=>current?({...current,estado:saved}):current); } catch(e) { setMessage(e instanceof Error?e.message:"NÃO FOI POSSÍVEL SALVAR O TICKET NO EXPEDIENTE."); throw e; } finally { setBusy(false); } }
   async function replaceAttendances(records:any[]){ if(!state) throw new Error("INICIE UM EXPEDIENTE ANTES DE ALTERAR OS TICKETS."); setBusy(true); try { const saved=await window.controleDiario.firebase.workflow.substituirAtendimentos(records); setData((current:any)=>current?({...current,estado:saved}):current); } catch(e) { setMessage(e instanceof Error?e.message:"NÃO FOI POSSÍVEL ATUALIZAR OS ATENDIMENTOS."); throw e; } finally { setBusy(false); } }
   async function conclude(){if(prog.total>0 && prog.percentage<100){setIncompleteCloseNote("");setIncompleteCloseOpen(true);return;}setBusy(true);setMessage("");try{await window.controleDiario.firebase.workflow.concluir();await loadData();setSuccessPopup(true);}catch(e){setMessage(e instanceof Error?e.message:"NÃO FOI POSSÍVEL CONCLUIR O EXPEDIENTE.");}finally{setBusy(false);}}
-  async function confirmIncompleteClose(){setBusy(true);setMessage("");try{const note=incompleteCloseNote.trim();if(note){const existing=observation.trim();const added="ENCERRAMENTO INCOMPLETO: "+note;const merged=existing?existing+"
-
-"+added:added;await window.controleDiario.firebase.workflow.observacao(merged);setObservation(merged);}await window.controleDiario.firebase.workflow.concluir();setIncompleteCloseOpen(false);await loadData();setSuccessPopup(true);}catch(e){setMessage(e instanceof Error?e.message:"NÃO FOI POSSÍVEL CONCLUIR O EXPEDIENTE.");}finally{setBusy(false);}}
+  async function confirmIncompleteClose(){setBusy(true);setMessage("");try{const note=incompleteCloseNote.trim();if(note){const existing=observation.trim();const added="ENCERRAMENTO INCOMPLETO: "+note;const merged=existing?existing+"\n\n"+added:added;await window.controleDiario.firebase.workflow.observacao(merged);setObservation(merged);}await window.controleDiario.firebase.workflow.concluir();setIncompleteCloseOpen(false);await loadData();setSuccessPopup(true);}catch(e){setMessage(e instanceof Error?e.message:"NÃO FOI POSSÍVEL CONCLUIR O EXPEDIENTE.");}finally{setBusy(false);}}
   async function switchProfile(profileId:string){
     if (!state || profileId===state.perfil.id) { setProfileSwitch(false); return; }
     const pName = profileId === "GERAL" ? "GERAL" : profiles.find((p:any)=>p.id===profileId)?.nome ?? profileId;
