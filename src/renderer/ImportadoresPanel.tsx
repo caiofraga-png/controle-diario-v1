@@ -1,0 +1,78 @@
+import { useEffect, useMemo, useState } from "react";
+import ExcelJS from "exceljs";
+import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
+import { requireFirebase } from "../web/firebaseClient";
+
+type Importer={id:string;nome:string;descricao:string;icone:string;perfis:string[];ordem:number;ativo:boolean};
+type Catalog={schemaVersion:1;importadores:Importer[]};
+const PILOT:Importer={id:"retirada-equipamentos",nome:"Retirada de Equipamentos",descricao:"Consolida os arquivos Agendadas, Criadas do Dia e Demanda do Dia.",icone:"📦",perfis:[],ordem:0,ativo:true};
+const EMPTY:Catalog={schemaVersion:1,importadores:[PILOT]};
+const makeId=()=>globalThis.crypto?.randomUUID?.()??`importador-${Date.now()}`;
+const norm=(v:unknown)=>String(v??"").trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const text=(v:unknown)=>v instanceof Date?v.toISOString():String(v??"").trim();
+const dateValue=(v:unknown)=>v instanceof Date?v.getTime():Date.parse(String(v??""))||0;
+type SourceRow={values:unknown[];headers:string[];source:string;order:number};
+async function readRows(file:File,source:string,order:number):Promise<SourceRow[]>{
+ const wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());
+ const ws=wb.worksheets[0];if(!ws)throw new Error(`O arquivo ${file.name} não possui uma planilha.`);
+ const headerRow=ws.getRow(1);const headers:string[]=[];
+ for(let c=1;c<=ws.columnCount;c++)headers[c-1]=String(headerRow.getCell(c).value??"").trim();
+ const rows:SourceRow[]=[];
+ ws.eachRow((row,rowNumber)=>{if(rowNumber===1)return;const values:unknown[]=[];for(let c=1;c<=headers.length;c++)values[c-1]=row.getCell(c).value; if(values.some(v=>v!==null&&v!==undefined&&String(v).trim()!==""))rows.push({values,headers,source,order});});
+ return rows;
+}
+function headerIndex(row:SourceRow,name:string){return row.headers.findIndex(h=>norm(h)===norm(name));}
+function field(row:SourceRow,name:string){const i=headerIndex(row,name);return i<0?"":row.values[i]??"";}
+function fieldAny(row:SourceRow,names:string[]){for(const name of names){const v=field(row,name);if(String(v??"").trim())return v;}return "";}
+function equipment(value:unknown){const raw=String(value??"").trim();if(!raw)return ["",""];const i=raw.indexOf("|");return i<0?[raw,""]:[raw.slice(0,i).trim(),raw.slice(i+1).trim()];}
+async function generateRetirada(files:File[]){
+ if(files.length!==3||files.some(f=>!f.name.toLocaleLowerCase().endsWith(".xlsx")))throw new Error("Selecione os três arquivos XLSX: AGENDADAS, CRIADAS DO DIA e DEMANDA DO DIA.");
+ const sources=["AGENDADAS","CRIADAS DO DIA","DEMANDA DO DIA"];
+ const all=(await Promise.all(files.map((f,i)=>readRows(f,sources[i],i)))).flat();
+ const completed=all.filter(r=>norm(field(r,"estado_atividade"))==="concluida com sucesso");
+ const unique=new Map<string,SourceRow>();
+ for(const row of completed){
+  const key=JSON.stringify(["ticket","titulo","codcli","nome_cli"].map(k=>text(field(row,k))));
+  const previous=unique.get(key);
+  if(!previous||dateValue(field(row,"atividade_modificada_em"))>dateValue(field(previous,"atividade_modificada_em")))unique.set(key,row);
+ }
+ const rows=[...unique.values()].sort((a,b)=>a.order-b.order);
+ const first=(names:string[])=>{for(const row of all)for(const name of names){if(headerIndex(row,name)>=0)return name;}return names[0];};
+ const hDate=first(["atividade_modificada_em"]),hTicket=first(["ticket"]),hTitle=first(["titulo"]),hCode=first(["codcli"]),hClient=first(["nome_cli","nome_cliente"]),hCity=first(["cidade"]),hDistrict=first(["bairro"]),hOnu=first(["equipamento_onu","equipamento_onu_removida"]),hCreator=first(["atividade_criada_por"]);
+ const routerHeaders=Array.from({length:3},(_,i)=>{for(const row of all){const names=row.headers.filter(h=>norm(h)==="equipamento outro removido"||norm(h)==="equipamento outro");if(names[i])return names[i];}return "equipamento_outro_removido";});
+ const headers=[hDate,hTicket,hTitle,hCode,hClient,hCity,hDistrict,hOnu,hOnu,...routerHeaders.flatMap(h=>[h,h]),hCreator];
+ const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("Retirada de Equipamentos");
+ ws.addRow(headers);
+ for(const r of rows){
+  const [onu,onuSerial]=equipment(fieldAny(r,["equipamento_onu","equipamento_onu_removida"]));
+  const routers:string[]=[];
+  for(const name of ["equipamento_outro_removido","equipamento_outro"]){for(let i=0;i<r.headers.length;i++)if(norm(r.headers[i])===norm(name)){const v=r.values[i];if(String(v??"").trim())routers.push(String(v));}}
+  const routerParts=routers.slice(0,3).map(equipment);while(routerParts.length<3)routerParts.push(["",""]);
+  ws.addRow([field(r,"atividade_modificada_em"),field(r,"ticket"),field(r,"titulo"),field(r,"codcli"),fieldAny(r,["nome_cli","nome_cliente"]),field(r,"cidade"),field(r,"bairro"),onu,onuSerial,...routerParts.flat(),field(r,"atividade_criada_por")]);
+ }
+ ws.getRow(1).font={bold:true};ws.views=[{state:"frozen",ySplit:1}];ws.columns=headers.map(()=>({width:22}));
+ const buffer=await wb.xlsx.writeBuffer();const blob=new Blob([buffer],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="RETIRADA_DE_EQUIPAMENTOS_CONSOLIDADO.xlsx";a.click();URL.revokeObjectURL(url);
+ return {lidas:all.length,concluidas:completed.length,geradas:rows.length,duplicadas:completed.length-rows.length};
+}
+export default function ImportadoresPanel({perfilId,perfis,canManage,mode="access"}:{perfilId:string;perfis:any[];canManage:boolean;mode?:"access"|"manage"}){
+ const [catalog,setCatalog]=useState<Catalog>(EMPTY),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[message,setMessage]=useState("");
+ const [editing,setEditing]=useState<string|null>(null),[name,setName]=useState(""),[description,setDescription]=useState(""),[icon,setIcon]=useState("📦"),[profiles,setProfiles]=useState<string[]>([]);
+ const [files,setFiles]=useState<(File|null)[]>([null,null,null]),[processing,setProcessing]=useState(false);
+ async function load(){setLoading(true);try{const {db}=requireFirebase();const snap=await getDoc(doc(db,"sharedImporters","current"));if(snap.exists()){const d=snap.data();setCatalog({schemaVersion:1,importadores:Array.isArray(d.importadores)?d.importadores:[]});}else setCatalog(EMPTY);}catch(e){setError(e instanceof Error?e.message:"NÃO FOI POSSÍVEL CARREGAR O CATÁLOGO.");}finally{setLoading(false);}}
+ useEffect(()=>{void load();},[]);
+ async function persist(next:Catalog){setSaving(true);setError("");setMessage("");try{const {db,auth}=requireFirebase();if(!auth.currentUser)throw new Error("SESSÃO NÃO AUTENTICADA.");await setDoc(doc(db,"sharedImporters","current"),{...next,updatedAt:serverTimestamp(),updatedByUid:auth.currentUser.uid});setCatalog(next);setMessage("CATÁLOGO DE IMPORTADORES SALVO.");return true;}catch(e){setError(e instanceof Error?e.message:"NÃO FOI POSSÍVEL SALVAR O CATÁLOGO.");return false;}finally{setSaving(false);}}
+ function edit(item:Importer){setEditing(item.id);setName(item.nome);setDescription(item.descricao);setIcon(item.icone);setProfiles([...item.perfis]);}
+ async function save(){if(!name.trim()||profiles.length===0){setError("INFORME O NOME E PELO MENOS UM PERFIL AUTORIZADO.");return;}const old=catalog.importadores.find(x=>x.id===editing);const item:Importer={id:editing??makeId(),nome:name.trim(),descricao:description.trim(),icone:icon.trim()||"📦",perfis:profiles,ordem:old?.ordem??catalog.importadores.length,ativo:true};if(await persist({...catalog,importadores:old?catalog.importadores.map(x=>x.id===item.id?item:x):[...catalog.importadores,item]})){setEditing(null);setName("");setDescription("");setProfiles([]);}}
+ async function move(item:Importer,delta:number){const sorted=[...catalog.importadores].sort((a,b)=>a.ordem-b.ordem),i=sorted.findIndex(x=>x.id===item.id),j=i+delta;if(j<0||j>=sorted.length)return;[sorted[i],sorted[j]]=[sorted[j],sorted[i]];await persist({...catalog,importadores:sorted.map((x,index)=>({...x,ordem:index}))});}
+ const visible=useMemo(()=>catalog.importadores.filter(x=>x.ativo&&(perfilId==="GERAL"?x.perfis.length>0:x.perfis.includes(perfilId))).sort((a,b)=>a.ordem-b.ordem),[catalog,perfilId]);
+ async function run(){setError("");setMessage("");setProcessing(true);try{if(files.some(f=>!f))throw new Error("Selecione os três arquivos antes de processar.");const result=await generateRetirada(files as File[]);setMessage(`ARQUIVO GERADO. Registros lidos: ${result.lidas}; concluídos: ${result.concluidas}; duplicados removidos: ${result.duplicadas}; registros exportados: ${result.geradas}.`);}catch(e){setError(e instanceof Error?e.message:"FALHA AO PROCESSAR OS ARQUIVOS.");}finally{setProcessing(false);}}
+ return <section className="spreadsheets-workspace">
+  {mode==="access"&&<div className="workspace-intro"><h2>Importadores</h2><p>Selecione uma ferramenta, envie os arquivos de origem e gere a planilha consolidada.</p></div>}
+  {loading?<p>CARREGANDO IMPORTADORES…</p>:null}{error&&<p className="system-message">{error}</p>}
+  {mode==="access"&&visible.map(item=><section className="spreadsheet-group" key={item.id}><h3>{item.icone} {item.nome}</h3><p>{item.descricao}</p>{item.id==="retirada-equipamentos"&&<div className="spreadsheet-admin"><p>Selecione os três arquivos XLSX correspondentes.</p>{["AGENDADAS","CRIADAS DO DIA","DEMANDA DO DIA"].map((label,i)=><label key={label} style={{display:"block",margin:"12px 0"}}>{label}<input type="file" accept=".xlsx" onChange={e=>setFiles(old=>old.map((f,j)=>j===i?e.target.files?.[0]??null:f))}/>{files[i]&&<small> {files[i]?.name}</small>}</label>)}<button className="primary" disabled={processing||files.some(f=>!f)} onClick={()=>void run()}>{processing?"PROCESSANDO…":"GERAR XLSX"}</button></div>}</section>)}
+  {mode==="access"&&!loading&&visible.length===0&&<p className="empty-obligations">Não há importadores vinculados a este perfil.</p>}
+  {mode==="manage"&&canManage&&<section className="spreadsheet-admin card"><div className="spreadsheet-admin-head"><div><h3>GERENCIAR IMPORTADORES</h3><p>Defina os perfis autorizados e a ordem de exibição dos importadores.</p></div></div><div className="spreadsheet-managed-list"><h4>CATÁLOGO</h4>{[...catalog.importadores].sort((a,b)=>a.ordem-b.ordem).map((item,i)=><div className="spreadsheet-admin-row" key={item.id}><span>{item.icone} {item.nome}<small> — {(item.perfis??[]).map(id=>perfis.find(p=>p.id===id)?.nome??id).join(", ")||"SEM PERFIS"}</small></span><button disabled={i===0||saving} onClick={()=>void move(item,-1)}>↑</button><button disabled={i===catalog.importadores.length-1||saving} onClick={()=>void move(item,1)}>↓</button><button onClick={()=>edit(item)}>EDITAR</button></div>)}</div>{editing&&<div className="spreadsheet-group-form"><h4>EDITAR IMPORTADOR</h4><label>NOME<input value={name} onChange={e=>setName(e.target.value)}/></label><label>DESCRIÇÃO<input value={description} onChange={e=>setDescription(e.target.value)}/></label><label>ÍCONE<input value={icon} onChange={e=>setIcon(e.target.value)} maxLength={4}/></label><h4>PERFIS AUTORIZADOS</h4><div className="spreadsheet-profile-list">{perfis.filter(p=>p.ativo).map(p=><label key={p.id}><input type="checkbox" checked={profiles.includes(p.id)} onChange={e=>setProfiles(old=>e.target.checked?[...old,p.id]:old.filter(id=>id!==p.id))}/>{p.nome}</label>)}</div><button disabled={saving} onClick={()=>void save()}>{saving?"SALVANDO…":"SALVAR"}</button><button onClick={()=>setEditing(null)}>CANCELAR</button></div>}</section>}
+  {message&&<p className="system-message">{message}</p>}
+ </section>;
+}
