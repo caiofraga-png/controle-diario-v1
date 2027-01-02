@@ -99,7 +99,7 @@ async function analyzeVendasLeste(file:File){
   if(excluded.has(norm(field(r,"estado_atividade")).replace(/\s+/g," "))){excluidas++;return;}
   const ticket=String(field(r,"ticket")??"").trim();if(!ticket){semTicket++;return;}
   const signs=[vendasLesteDestinationTitle(field(r,"titulo")),vendasLesteDestinationTitle(field(r,"subtipo")),vendasLesteDestinationPlan(field(r,"planoservicoextra"))].filter(Boolean),destinations=[...new Set(signs)];
-  if(destinations.length!==1)manual.push({linha:linhaElegivel,ticket,titulo:String(field(r,"titulo")??""),subtipo:String(field(r,"subtipo")??""),plano:String(field(r,"planoservicoextra")??""),motivo:destinations.length>1?"Indicadores apontam para destinos diferentes.":"Nenhum indicador identificou o destino."});
+  if(destinations.length!==1)manual.push({linha:i+2,ticket,titulo:String(field(r,"titulo")??""),subtipo:String(field(r,"subtipo")??""),plano:String(field(r,"planoservicoextra")??""),motivo:destinations.length>1?"Indicadores apontam para destinos diferentes.":"Nenhum indicador identificou o destino."});
  });
  return {rows,manual,excluidas,semTicket};
 }
